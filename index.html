@@ -17,48 +17,82 @@
     .setup { display: grid; gap: 10px; background: #fff; padding: 14px; border-radius: 12px; border: 1px solid #d5d0c5; margin-bottom: 12px; }
     .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
     input[type="text"] { flex: 1; min-width: 160px; padding: 10px 12px; border-radius: 8px; border: 1px solid #c5c0b5; font-size: 1rem; }
-    .chars { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+    .chars { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 8px; }
     .char-btn {
       display: flex; align-items: center; gap: 8px;
       background: #f5f2eb; color: #1c2421; border: 2px solid transparent;
-      padding: 8px 10px; border-radius: 10px; font-size: 0.9rem; cursor: pointer; text-align: left;
+      padding: 8px 10px; border-radius: 10px; font-size: 0.88rem; cursor: pointer; text-align: left;
     }
     .char-btn.active { border-color: #145344; font-weight: 700; background: #e8efe9; }
     button.primary { background: #145344; color: #fff; border: 0; padding: 12px 18px; border-radius: 10px; font-size: 1rem; cursor: pointer; }
     #oyuncuBilgi { font-weight: 600; margin-top: 6px; }
     #durum { margin: 10px 0; font-size: 0.92rem; color: #3d4d47; }
     #harita { height: 58vh; width: 100%; border-radius: 14px; border: 1px solid #d5d0c5; }
-    .karakter-wrap { position: relative; width: 48px; height: 48px; transform: translate(-50%, -50%); }
+
+    .karakter-wrap { position: relative; width: 54px; height: 54px; transform: translate(-50%, -50%); }
     .karakter-govde { position: relative; z-index: 2; }
-    .karakter-pin {
-      width: 48px; height: 48px; border-radius: 50%;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 24px;
-      box-shadow: 0 3px 10px rgba(0,0,0,0.3);
-    }
     .dalga-halka {
-      position: absolute; inset: 4px; border-radius: 50%;
+      position: absolute; inset: 8px; border-radius: 50%;
       border: 3px solid var(--dalga-renk, #145344);
       opacity: 0; pointer-events: none; z-index: 1;
     }
+
     .karakter-wrap.yuruyor .karakter-govde {
-      animation: yurumeAdimi 0.55s ease-in-out infinite;
+      animation: govdeSekme 0.55s ease-in-out infinite;
     }
     .karakter-wrap.yuruyor .dalga-halka {
       animation: ayakDalgasi 1.1s ease-out infinite;
     }
-    @keyframes yurumeAdimi {
+    .karakter-wrap.yuruyor .kol-sol {
+      transform-origin: 22px 29px;
+      animation: kolSolSallan 0.55s ease-in-out infinite;
+    }
+    .karakter-wrap.yuruyor .kol-sag {
+      transform-origin: 42px 29px;
+      animation: kolSagSallan 0.55s ease-in-out infinite;
+    }
+    .karakter-wrap.yuruyor .bacak-sol {
+      transform-origin: 28px 43px;
+      animation: bacakSolAdim 0.55s ease-in-out infinite;
+    }
+    .karakter-wrap.yuruyor .bacak-sag {
+      transform-origin: 36px 43px;
+      animation: bacakSagAdim 0.55s ease-in-out infinite;
+    }
+
+    @keyframes govdeSekme {
       0%, 100% { transform: translateY(0) rotate(0deg); }
-      25% { transform: translateY(-4px) rotate(-5deg); }
+      25% { transform: translateY(-3px) rotate(-2deg); }
       50% { transform: translateY(-1px) rotate(0deg); }
-      75% { transform: translateY(-4px) rotate(5deg); }
+      75% { transform: translateY(-3px) rotate(2deg); }
+    }
+    @keyframes kolSolSallan {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(28deg); }
+      75% { transform: rotate(-28deg); }
+    }
+    @keyframes kolSagSallan {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-28deg); }
+      75% { transform: rotate(28deg); }
+    }
+    @keyframes bacakSolAdim {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-26deg); }
+      75% { transform: rotate(26deg); }
+    }
+    @keyframes bacakSagAdim {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(26deg); }
+      75% { transform: rotate(-26deg); }
     }
     @keyframes ayakDalgasi {
-      0% { transform: scale(0.95); opacity: 0.75; }
+      0% { transform: scale(0.9); opacity: 0.75; }
       100% { transform: scale(1.85); opacity: 0; }
     }
+
     .karakter-etiket {
-      position: absolute; top: 52px; left: 50%; transform: translateX(-50%);
+      position: absolute; top: 56px; left: 50%; transform: translateX(-50%);
       background: rgba(28, 36, 33, 0.92); color: #fff; padding: 2px 8px;
       border-radius: 999px; font-size: 11px; white-space: nowrap;
       box-shadow: 0 2px 6px rgba(0,0,0,0.25); z-index: 3;
@@ -89,55 +123,185 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    function formaliAdamSvg(forma1, forma2) {
+    function insanSvg(stil, anaRenk, ikinciRenk) {
+      const cilt = stil === "uzayli" ? "#86efac" : stil === "robot" ? "#cbd5e1" : "#fbd38d";
+      const kiyafet = anaRenk;
+      const detay = ikinciRenk;
+
+      let kollar = `
+        <g class="kol-sol">
+          <rect x="17" y="28" width="6" height="14" rx="3" fill="${kiyafet}" stroke="#1c2421" stroke-width="1.4"/>
+          <circle cx="20" cy="43" r="3.2" fill="${cilt}" stroke="#1c2421" stroke-width="1.2"/>
+        </g>
+        <g class="kol-sag">
+          <rect x="41" y="28" width="6" height="14" rx="3" fill="${kiyafet}" stroke="#1c2421" stroke-width="1.4"/>
+          <circle cx="44" cy="43" r="3.2" fill="${cilt}" stroke="#1c2421" stroke-width="1.2"/>
+        </g>
+      `;
+
+      let bacaklar = `
+        <g class="bacak-sol">
+          <rect x="25" y="43" width="6.2" height="13" rx="2.5" fill="${detay}" stroke="#1c2421" stroke-width="1.4"/>
+          <rect x="24" y="54" width="8.5" height="4" rx="2" fill="#1c2421"/>
+        </g>
+        <g class="bacak-sag">
+          <rect x="32.8" y="43" width="6.2" height="13" rx="2.5" fill="${kiyafet}" stroke="#1c2421" stroke-width="1.4"/>
+          <rect x="32" y="54" width="8.5" height="4" rx="2" fill="#1c2421"/>
+        </g>
+      `;
+
+      let govde = `
+        <rect x="23" y="27" width="18" height="17" rx="4" fill="${kiyafet}" stroke="#1c2421" stroke-width="1.5"/>
+        <rect x="30.5" y="27" width="3" height="17" fill="${detay}"/>
+      `;
+
+      let kafaVeAksesuar = `
+        <circle cx="32" cy="18" r="7.5" fill="${cilt}" stroke="#1c2421" stroke-width="1.5"/>
+        <circle cx="29.3" cy="17.5" r="1.3" fill="#1c2421"/>
+        <circle cx="34.7" cy="17.5" r="1.3" fill="#1c2421"/>
+        <path d="M29.8 21.5 Q32 23.5 34.2 21.5" stroke="#1c2421" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+      `;
+
+      if (stil === "korsan") {
+        govde = `
+          <rect x="22.5" y="27" width="19" height="17.5" rx="4" fill="#2b1d16" stroke="#1c2421" stroke-width="1.5"/>
+          <rect x="22.5" y="39" width="19" height="4" fill="#d97706"/>
+          <path d="M32 27 L29 36 L32 39 L35 36 Z" fill="#dc2626"/>
+        `;
+        kollar = `
+          <g class="kol-sol">
+            <rect x="16.5" y="28" width="6.5" height="14" rx="3" fill="#2b1d16" stroke="#1c2421" stroke-width="1.4"/>
+            <circle cx="19.8" cy="43" r="3.3" fill="${cilt}" stroke="#1c2421" stroke-width="1.2"/>
+          </g>
+          <g class="kol-sag">
+            <rect x="41" y="28" width="6.5" height="14" rx="3" fill="#2b1d16" stroke="#1c2421" stroke-width="1.4"/>
+            <path d="M44 43 L54 31" stroke="#cbd5e1" stroke-width="2.6" stroke-linecap="round"/>
+            <circle cx="44.2" cy="43" r="3.3" fill="${cilt}" stroke="#1c2421" stroke-width="1.2"/>
+          </g>
+        `;
+        bacaklar = `
+          <g class="bacak-sol">
+            <rect x="25" y="43.5" width="6.2" height="13" rx="2.5" fill="#1e293b" stroke="#1c2421" stroke-width="1.4"/>
+            <rect x="24" y="54" width="8.5" height="4" rx="2" fill="#1c2421"/>
+          </g>
+          <g class="bacak-sag">
+            <line x1="36" y1="43.5" x2="36" y2="57.5" stroke="#94a3b8" stroke-width="3.4" stroke-linecap="round"/>
+            <circle cx="36" cy="57.5" r="2.2" fill="#1c2421"/>
+          </g>
+        `;
+        kafaVeAksesuar = `
+          <circle cx="32" cy="19" r="7.2" fill="${cilt}" stroke="#1c2421" stroke-width="1.5"/>
+          <path d="M19 15 Q32 7 45 15 L41 18 L23 18 Z" fill="#1c1c1c" stroke="#1c2421" stroke-width="1.3"/>
+          <circle cx="29.3" cy="18.8" r="1.3" fill="#1c2421"/>
+          <circle cx="34.8" cy="18.8" r="2.5" fill="#1c2421"/>
+          <line x1="25" y1="17.5" x2="39" y2="19.2" stroke="#1c2421" stroke-width="1.4"/>
+          <path d="M29.8 22.8 Q32 24.4 34.4 22.6" stroke="#1c2421" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+        `;
+      } else if (stil === "sovalye") {
+        kafaVeAksesuar = `
+          <rect x="24.5" y="10.5" width="15" height="15" rx="6" fill="#cbd5e1" stroke="#1c2421" stroke-width="1.5"/>
+          <rect x="27" y="16.5" width="10" height="3.2" rx="1" fill="#1c2421"/>
+          <path d="M32 6 L35 11 L29 11 Z" fill="#dc2626"/>
+        `;
+      } else if (stil === "ninja") {
+        kafaVeAksesuar = `
+          <circle cx="32" cy="18" r="7.5" fill="#1f2937" stroke="#1c2421" stroke-width="1.5"/>
+          <rect x="24.5" y="14" width="15" height="4" fill="#dc2626"/>
+          <circle cx="29.3" cy="18.5" r="1.3" fill="#ffffff"/>
+          <circle cx="34.7" cy="18.5" r="1.3" fill="#ffffff"/>
+        `;
+      } else if (stil === "buyucu") {
+        kafaVeAksesuar = `
+          <circle cx="32" cy="19.5" r="7" fill="${cilt}" stroke="#1c2421" stroke-width="1.5"/>
+          <polygon points="32,4 21,15.5 43,15.5" fill="#6d28d9" stroke="#1c2421" stroke-width="1.4"/>
+          <circle cx="29.5" cy="19" r="1.2" fill="#1c2421"/>
+          <circle cx="34.5" cy="19" r="1.2" fill="#1c2421"/>
+        `;
+      } else if (stil === "samuray") {
+        kafaVeAksesuar = `
+          <circle cx="32" cy="19" r="7.2" fill="${cilt}" stroke="#1c2421" stroke-width="1.5"/>
+          <path d="M20 15.5 Q32 8 44 15.5 Z" fill="#b91c1c" stroke="#1c2421" stroke-width="1.4"/>
+          <circle cx="29.5" cy="18.8" r="1.2" fill="#1c2421"/>
+          <circle cx="34.5" cy="18.8" r="1.2" fill="#1c2421"/>
+        `;
+      } else if (stil === "astronot") {
+        kafaVeAksesuar = `
+          <circle cx="32" cy="18" r="9.2" fill="#f8fafc" stroke="#1c2421" stroke-width="1.5"/>
+          <rect x="25.5" y="13.5" width="13" height="8.5" rx="4" fill="#1d4ed8"/>
+          <circle cx="29.5" cy="17.5" r="1.2" fill="#bae6fd"/>
+          <circle cx="34.5" cy="17.5" r="1.2" fill="#bae6fd"/>
+        `;
+      } else if (stil === "gezgin") {
+        kafaVeAksesuar = `
+          <circle cx="32" cy="18.5" r="7.2" fill="${cilt}" stroke="#1c2421" stroke-width="1.5"/>
+          <path d="M22 14.5 H42 L39 10.5 H25 Z" fill="#92400e" stroke="#1c2421" stroke-width="1.3"/>
+          <circle cx="29.5" cy="18.5" r="1.2" fill="#1c2421"/>
+          <circle cx="34.5" cy="18.5" r="1.2" fill="#1c2421"/>
+        `;
+      } else if (stil === "robot") {
+        kafaVeAksesuar = `
+          <rect x="24.5" y="11" width="15" height="13" rx="3" fill="#e2e8f0" stroke="#1c2421" stroke-width="1.5"/>
+          <line x1="32" y1="6" x2="32" y2="11" stroke="#1c2421" stroke-width="2"/>
+          <circle cx="32" cy="5.5" r="2.2" fill="#ef4444"/>
+          <circle cx="29.2" cy="17.5" r="1.8" fill="#0284c7"/>
+          <circle cx="34.8" cy="17.5" r="1.8" fill="#0284c7"/>
+        `;
+      } else if (stil === "uzayli") {
+        kafaVeAksesuar = `
+          <ellipse cx="32" cy="17.5" rx="9" ry="7.8" fill="${cilt}" stroke="#1c2421" stroke-width="1.5"/>
+          <ellipse cx="28.5" cy="17.5" rx="2.1" ry="3.2" fill="#111827"/>
+          <ellipse cx="35.5" cy="17.5" rx="2.1" ry="3.2" fill="#111827"/>
+        `;
+      } else if (stil === "aslan") {
+        kafaVeAksesuar = `
+          <circle cx="32" cy="18" r="10.2" fill="#d97706" stroke="#1c2421" stroke-width="1.3"/>
+          <circle cx="32" cy="18" r="7" fill="${cilt}" stroke="#1c2421" stroke-width="1.3"/>
+          <circle cx="29.5" cy="17.5" r="1.2" fill="#1c2421"/>
+          <circle cx="34.5" cy="17.5" r="1.2" fill="#1c2421"/>
+        `;
+      } else if (stil === "kanarya") {
+        kafaVeAksesuar = `
+          <circle cx="32" cy="18" r="7.5" fill="${cilt}" stroke="#1c2421" stroke-width="1.5"/>
+          <path d="M24 14.5 L32 9.5 L40 14.5 Z" fill="#facc15" stroke="#1c2421" stroke-width="1.2"/>
+          <circle cx="29.5" cy="17.8" r="1.2" fill="#1c2421"/>
+          <circle cx="34.5" cy="17.8" r="1.2" fill="#1c2421"/>
+        `;
+      } else if (stil === "kartal") {
+        kafaVeAksesuar = `
+          <circle cx="32" cy="18" r="7.5" fill="${cilt}" stroke="#1c2421" stroke-width="1.5"/>
+          <path d="M23.5 14 Q32 8 40.5 14 Z" fill="#111827" stroke="#1c2421" stroke-width="1.2"/>
+          <circle cx="29.5" cy="17.8" r="1.2" fill="#1c2421"/>
+          <circle cx="34.5" cy="17.8" r="1.2" fill="#1c2421"/>
+        `;
+      }
+
       return `
-        <circle cx="32" cy="19" r="7.5" fill="#fbd38d" stroke="#1c2421" stroke-width="1.5"/>
-        <circle cx="29.5" cy="18.5" r="1.2" fill="#1c2421"/>
-        <circle cx="34.5" cy="18.5" r="1.2" fill="#1c2421"/>
-        <path d="M30 22 Q32 24 34 22" stroke="#1c2421" stroke-width="1.3" fill="none" stroke-linecap="round"/>
-        <path d="M21 30 L27 27 L37 27 L43 30 L40 37 L37 35 L37 44 L27 44 L27 35 L24 37 Z" fill="${forma1}" stroke="#1c2421" stroke-width="1.4"/>
-        <rect x="30.5" y="27" width="3" height="17" fill="${forma2}"/>
-        <rect x="27" y="44" width="4.5" height="8" rx="1.5" fill="${forma2}" stroke="#1c2421" stroke-width="1.2"/>
-        <rect x="32.5" y="44" width="4.5" height="8" rx="1.5" fill="${forma1}" stroke="#1c2421" stroke-width="1.2"/>
+        <svg width="54" height="54" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="32" cy="59.5" rx="13" ry="3.2" fill="rgba(0,0,0,0.22)"/>
+          ${bacaklar}
+          ${kollar}
+          ${govde}
+          ${kafaVeAksesuar}
+        </svg>
       `;
     }
 
-    function svgRozet(sekil, anaRenk, halkaRenk) {
-      const icIcerik = {
-        "gs-formali": formaliAdamSvg("#d92626", "#f5b700"),
-        "fb-formali": formaliAdamSvg("#102a71", "#f5c400"),
-        "bjk-formali": formaliAdamSvg("#1c1c1c", "#ffffff")
-      }[sekil] || "";
-
-      return `<svg width="48" height="48" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <radialGradient id="g-${sekil}" cx="35%" cy="30%" r="70%">
-            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.35"/>
-            <stop offset="100%" stop-color="${anaRenk}" stop-opacity="1"/>
-          </radialGradient>
-        </defs>
-        <circle cx="32" cy="34" r="27" fill="rgba(0,0,0,0.22)"/>
-        <circle cx="32" cy="32" r="27" fill="url(#g-${sekil})" stroke="${halkaRenk}" stroke-width="4"/>
-        ${icIcerik}
-      </svg>`;
-    }
-
     const KARAKTERLER = [
-      { id: "gs-formali", ad: "GS Formalı Adam", tip: "svg", varsayilanRenk: "#d92626", halka: "#f5b700" },
-      { id: "fb-formali", ad: "FB Formalı Adam", tip: "svg", varsayilanRenk: "#102a71", halka: "#f5c400" },
-      { id: "bjk-formali", ad: "BJK Formalı Adam", tip: "svg", varsayilanRenk: "#1c1c1c", halka: "#ffffff" },
-      { id: "aslan", ad: "Aslan (GS)", tip: "emoji", ikon: "🦁", varsayilanRenk: "#d92626", halka: "#f5b700" },
-      { id: "kanarya", ad: "Kanarya (FB)", tip: "emoji", ikon: "🐤", varsayilanRenk: "#102a71", halka: "#f5c400" },
-      { id: "kartal", ad: "Kartal (BJK)", tip: "emoji", ikon: "🦅", varsayilanRenk: "#1c1c1c", halka: "#ffffff" },
-      { id: "gezgin", ad: "Gezgin", tip: "emoji", ikon: "🧭", varsayilanRenk: "#145344", halka: "#d5d0c5" },
-      { id: "sovalye", ad: "Şövalye", tip: "emoji", ikon: "🛡️", varsayilanRenk: "#4a5568", halka: "#edf2f7" },
-      { id: "ninja", ad: "Ninja", tip: "emoji", ikon: "🥷", varsayilanRenk: "#2d3748", halka: "#e53e3e" },
-      { id: "korsan", ad: "Korsan", tip: "emoji", ikon: "🏴‍☠️", varsayilanRenk: "#1a202c", halka: "#f6e05e" },
-      { id: "buyucu", ad: "Büyücü", tip: "emoji", ikon: "🧙", varsayilanRenk: "#553c9a", halka: "#e9d8fd" },
-      { id: "robot", ad: "Robot", tip: "emoji", ikon: "🤖", varsayilanRenk: "#2b6cb0", halka: "#bee3f8" },
-      { id: "samuray", ad: "Samuray", tip: "emoji", ikon: "⚔️", varsayilanRenk: "#9b2c2c", halka: "#fed7d7" },
-      { id: "astronot", ad: "Astronot", tip: "emoji", ikon: "👨‍🚀", varsayilanRenk: "#3182ce", halka: "#ffffff" },
-      { id: "uzayli", ad: "Uzaylı", tip: "emoji", ikon: "👽", varsayilanRenk: "#2f855a", halka: "#c6f6d5" }
+      { id: "gs-formali", ad: "GS Formalı Adam", varsayilanRenk: "#d92626", ikinciRenk: "#f5b700", halka: "#f5b700" },
+      { id: "fb-formali", ad: "FB Formalı Adam", varsayilanRenk: "#102a71", ikinciRenk: "#f5c400", halka: "#f5c400" },
+      { id: "bjk-formali", ad: "BJK Formalı Adam", varsayilanRenk: "#1c1c1c", ikinciRenk: "#ffffff", halka: "#ffffff" },
+      { id: "aslan", ad: "Aslan İnsan", varsayilanRenk: "#d92626", ikinciRenk: "#f5b700", halka: "#f5b700" },
+      { id: "kanarya", ad: "Kanarya İnsan", varsayilanRenk: "#102a71", ikinciRenk: "#f5c400", halka: "#f5c400" },
+      { id: "kartal", ad: "Kartal İnsan", varsayilanRenk: "#1c1c1c", ikinciRenk: "#ffffff", halka: "#ffffff" },
+      { id: "gezgin", ad: "Gezgin", varsayilanRenk: "#145344", ikinciRenk: "#92400e", halka: "#d5d0c5" },
+      { id: "sovalye", ad: "Şövalye", varsayilanRenk: "#64748b", ikinciRenk: "#334155", halka: "#edf2f7" },
+      { id: "ninja", ad: "Ninja", varsayilanRenk: "#1f2937", ikinciRenk: "#dc2626", halka: "#e53e3e" },
+      { id: "korsan", ad: "Korsan", varsayilanRenk: "#2b1d16", ikinciRenk: "#d97706", halka: "#f6e05e" },
+      { id: "buyucu", ad: "Büyücü", varsayilanRenk: "#6d28d9", ikinciRenk: "#f59e0b", halka: "#e9d8fd" },
+      { id: "robot", ad: "Robot Adam", varsayilanRenk: "#0284c7", ikinciRenk: "#475569", halka: "#bee3f8" },
+      { id: "samuray", ad: "Samuray", varsayilanRenk: "#991b1b", ikinciRenk: "#1f2937", halka: "#fed7d7" },
+      { id: "astronot", ad: "Astronot", varsayilanRenk: "#e2e8f0", ikinciRenk: "#1d4ed8", halka: "#ffffff" },
+      { id: "uzayli", ad: "Uzaylı İnsan", varsayilanRenk: "#15803d", ikinciRenk: "#166534", halka: "#c6f6d5" }
     ];
 
     const kayitli = JSON.parse(localStorage.getItem("yuruyenFatihProfil") || "null");
@@ -154,22 +318,13 @@
       renkInput.value = seciliKarakter.varsayilanRenk;
     }
 
-    function karakterGorseliHtml(karakter, renk, boyut) {
-      const halka = karakter.halka || "#ffffff";
-      if (karakter.tip === "svg") {
-        const svg = svgRozet(karakter.id, renk, halka);
-        return boyut === 28 ? svg.replace('width="48" height="48"', 'width="28" height="28"') : svg;
-      }
-      return `<div class="karakter-pin" style="width:${boyut}px;height:${boyut}px;font-size:${Math.round(boyut * 0.52)}px;background:${renk};border:3px solid ${halka};">${karakter.ikon}</div>`;
-    }
-
     function karakterleriCiz() {
       seciciEl.innerHTML = "";
       KARAKTERLER.forEach((k) => {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "char-btn" + (k.id === seciliKarakter.id ? " active" : "");
-        btn.innerHTML = `<span style="width:28px;height:28px;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;">${karakterGorseliHtml(k, k.varsayilanRenk, 28)}</span><span>${k.ad}</span>`;
+        btn.innerHTML = `<span style="width:36px;height:36px;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;">${insanSvg(k.id, k.varsayilanRenk, k.ikinciRenk).replace('width="54" height="54"', 'width="36" height="36"')}</span><span>${k.ad}</span>`;
         btn.addEventListener("click", () => {
           seciliKarakter = k;
           renkInput.value = k.varsayilanRenk;
@@ -207,11 +362,11 @@
         className: "",
         html: `<div class="karakter-wrap ${yuruyor ? "yuruyor" : ""}" style="--dalga-renk:${renk};">
           <div class="dalga-halka"></div>
-          <div class="karakter-govde">${karakterGorseliHtml(karakter, renk, 48)}</div>
+          <div class="karakter-govde">${insanSvg(karakter.id, renk, karakter.ikinciRenk)}</div>
           <div class="karakter-etiket">${nick}</div>
         </div>`,
-        iconSize: [48, 48],
-        iconAnchor: [24, 24]
+        iconSize: [54, 54],
+        iconAnchor: [27, 27]
       });
     }
 
@@ -220,9 +375,8 @@
       const renk = renkInput.value || seciliKarakter.varsayilanRenk;
       localStorage.setItem("yuruyenFatihProfil", JSON.stringify({ nick, renk, karakter: seciliKarakter }));
 
-      const etiketGosterge = seciliKarakter.ikon ? `${seciliKarakter.ikon} ${seciliKarakter.ad}` : seciliKarakter.ad;
       document.getElementById("oyuncuBilgi").innerHTML =
-        `Aktif Oyuncu: <span style="color:${renk};">${etiketGosterge} · ${nick}</span>`;
+        `Aktif Oyuncu: <span style="color:${renk};">${seciliKarakter.ad} · ${nick}</span>`;
 
       if (routeLine) harita.removeLayer(routeLine);
       routeLine = L.polyline(pathCoords, { color: renk, weight: 5 }).addTo(harita);
