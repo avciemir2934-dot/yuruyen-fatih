@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yürüyen Fatih</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    body { margin: 0; font-family: system-ui, sans-serif; background: #f5f2eb; color: #1c2421; }
+    .panel { padding: 16px; max-width: 720px; margin: 0 auto; }
+    h1 { margin: 6px 0; font-size: 2rem; }
+    button { background: #145344; color: #fff; border: 0; padding: 12px 18px; border-radius: 10px; font-size: 1rem; cursor: pointer; }
+    #status { margin: 10px 0; font-size: 0.92rem; color: #3d4d47; }
+    #map { height: 62vh; width: 100%; border-radius: 14px; border: 1px solid #d5d0c5; }
+  </style>
+</head>
+<body>
+  <div class="panel">
+    <small>KİŞİSEL KEŞİF HARİTAN</small>
+    <h1>Yürü. Keşfet. Kazan.</h1>
+    <p>Her adımda haritan büyüsün; yürüdüğün rotayı ve alanları işaretle.</p>
+    <button id="startBtn">Konum erişimine izin ver</button>
+    <div id="status">Konum izni bekleniyor.</div>
+    <div id="map"></div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const map = L.map("map").setView([41.0082, 28.9784], 15);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: "&copy; OpenStreetMap"
+    }).addTo(map);
+
+    const pathCoords = [];
+    const routeLine = L.polyline([], { color: "#145344", weight: 5 }).addTo(map);
+    let marker = null;
+    let claimedPolygon = null;
+
+    document.getElementById("startBtn").addEventListener("click", () => {
+      const statusEl = document.getElementById("status");
+      if (!navigator.geolocation) {
+        statusEl.textContent = "Tarayıcı konum erişimini desteklemiyor.";
+        return;
+      }
+      statusEl.textContent = "Konum alınıyor...";
+      navigator.geolocation.watchPosition(
+        (pos) => {
+          const latlng = [pos.coords.latitude, pos.coords.longitude];
+          pathCoords.push(latlng);
+          routeLine.setLatLngs(pathCoords);
+          if (!marker) marker = L.circleMarker(latlng, { radius: 8, color: "#145344", fillOpacity: 0.9 }).addTo(map);
+          else marker.setLatLng(latlng);
+          map.setView(latlng, 16);
+
+          if (pathCoords.length >= 4) {
+            if (claimedPolygon) map.removeLayer(claimedPolygon);
+            claimedPolygon = L.polygon(pathCoords, { color: "#145344", fillOpacity: 0.22 }).addTo(map);
+          }
+          statusEl.textContent = `Aktif rota: ${pathCoords.length} nokta kaydedildi.`;
+        },
+        (err) => {
+          statusEl.textContent = `Konum izni kapalı veya hata var: ${err.message}`;
+        },
+        { enableHighAccuracy: true, maximumAge: 2000 }
+      );
+    });
+  </script>
+</body>
+</html>
