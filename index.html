@@ -8,34 +8,41 @@
   <style>
     body { margin: 0; font-family: system-ui, sans-serif; background: #f5f2eb; color: #1c2421; }
     .panel { padding: 16px; max-width: 720px; margin: 0 auto; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     h1 { margin: 6px 0; font-size: 2rem; }
+    .badge {
+      background: #145344; color: #fff; padding: 6px 12px;
+      border-radius: 999px; font-size: 0.85rem; font-weight: 600;
+    }
     .setup { display: grid; gap: 10px; background: #fff; padding: 14px; border-radius: 12px; border: 1px solid #d5d0c5; margin-bottom: 12px; }
     .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
     input[type="text"] { flex: 1; min-width: 160px; padding: 10px 12px; border-radius: 8px; border: 1px solid #c5c0b5; font-size: 1rem; }
-    .chars { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 8px; }
-    .char-btn { background: #f5f2eb; color: #1c2421; border: 2px solid transparent; padding: 8px 10px; border-radius: 10px; font-size: 0.92rem; cursor: pointer; text-align: left; }
+    .chars { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 8px; }
+    .char-btn {
+      display: flex; align-items: center; gap: 8px;
+      background: #f5f2eb; color: #1c2421; border: 2px solid transparent;
+      padding: 8px 10px; border-radius: 10px; font-size: 0.9rem; cursor: pointer; text-align: left;
+    }
     .char-btn.active { border-color: #145344; font-weight: 700; background: #e8efe9; }
     button.primary { background: #145344; color: #fff; border: 0; padding: 12px 18px; border-radius: 10px; font-size: 1rem; cursor: pointer; }
     #oyuncuBilgi { font-weight: 600; margin-top: 6px; }
     #durum { margin: 10px 0; font-size: 0.92rem; color: #3d4d47; }
     #harita { height: 58vh; width: 100%; border-radius: 14px; border: 1px solid #d5d0c5; }
-    .karakter-pin {
-      width: 42px; height: 42px; border-radius: 50%;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 22px;
-      box-shadow: 0 3px 10px rgba(0,0,0,0.35);
-      transform: translate(-50%, -50%);
-    }
+    .karakter-wrap { position: relative; width: 48px; height: 48px; transform: translate(-50%, -50%); }
     .karakter-etiket {
-      position: absolute; top: 44px; left: 50%; transform: translateX(-50%);
-      background: rgba(28, 36, 33, 0.9); color: #fff; padding: 2px 7px;
+      position: absolute; top: 50px; left: 50%; transform: translateX(-50%);
+      background: rgba(28, 36, 33, 0.92); color: #fff; padding: 2px 8px;
       border-radius: 999px; font-size: 11px; white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.25);
     }
   </style>
 </head>
 <body>
   <div class="panel">
-    <small>KİŞİSEL KEŞİF HARİTAN</small>
+    <div class="topbar">
+      <small>KİŞİSEL KEŞİF HARİTAN</small>
+      <div class="badge" id="aktifOyuncuSayaci">Aktif Oyuncu: 1 (Yerel)</div>
+    </div>
     <h1>Yürü. Keşfet. Kazan.</h1>
 
     <div class="setup" id="kurulum">
@@ -54,19 +61,48 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
+    function svgRozet(sekil, anaRenk, halkaRenk) {
+      const icIcerik = {
+        aslan: `<circle cx="32" cy="34" r="17" fill="#f5b700"/><circle cx="32" cy="34" r="12" fill="#e09f1f"/><circle cx="27" cy="31" r="2" fill="#1c2421"/><circle cx="37" cy="31" r="2" fill="#1c2421"/><path d="M28 39 Q32 43 36 39" stroke="#1c2421" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
+        kanarya: `<ellipse cx="32" cy="35" rx="13" ry="12" fill="#f5c400"/><polygon points="44,34 52,37 44,40" fill="#ff7b00"/><circle cx="36" cy="31" r="2.2" fill="#102a71"/>`,
+        kartal: `<path d="M16 36 L32 18 L48 36 L40 46 L24 46 Z" fill="#ffffff"/><path d="M26 30 L32 23 L38 30 L32 36 Z" fill="#1c1c1c"/><polygon points="32,34 36,41 28,41" fill="#f5b700"/>`,
+        gezgin: `<circle cx="32" cy="32" r="14" fill="#f5f2eb"/><polygon points="32,20 36,32 32,44 28,32" fill="#d92626"/><circle cx="32" cy="32" r="3.5" fill="#1c2421"/>`,
+        sovalye: `<path d="M20 22 H44 V35 C44 43 32 49 32 49 C32 49 20 43 20 35 Z" fill="#e2e8f0"/><rect x="23" y="29" width="18" height="4" fill="#1c2421"/><rect x="30" y="22" width="4" height="24" fill="#1c2421"/>`,
+        ninja: `<circle cx="32" cy="33" r="14" fill="#1a202c"/><rect x="19" y="27" width="26" height="7" rx="3" fill="#e53e3e"/><circle cx="27" cy="30.5" r="2" fill="#fff"/><circle cx="37" cy="30.5" r="2" fill="#fff"/>`,
+        korsan: `<circle cx="32" cy="33" r="14" fill="#1a202c"/><path d="M20 27 L44 39" stroke="#f6e05e" stroke-width="3" stroke-linecap="round"/><circle cx="27" cy="31" r="2" fill="#fff"/><circle cx="37" cy="31" r="2" fill="#fff"/>`,
+        buyucu: `<polygon points="32,14 19,40 45,40" fill="#805ad5"/><circle cx="32" cy="42" r="8" fill="#fbd38d"/><circle cx="29" cy="41" r="1.6" fill="#1c2421"/><circle cx="35" cy="41" r="1.6" fill="#1c2421"/>`,
+        robot: `<rect x="20" y="21" width="24" height="22" rx="5" fill="#edf2f7"/><line x1="32" y1="14" x2="32" y2="21" stroke="#f5b700" stroke-width="3"/><circle cx="27" cy="31" r="3" fill="#00b5d8"/><circle cx="37" cy="31" r="3" fill="#00b5d8"/>`,
+        samuray: `<path d="M18 33 Q32 17 46 33 Z" fill="#e53e3e"/><circle cx="32" cy="37" r="9" fill="#fbd38d"/><rect x="22" y="32" width="20" height="4" fill="#1c2421"/>`,
+        astronot: `<circle cx="32" cy="33" r="15" fill="#ffffff"/><rect x="22" y="25" width="20" height="12" rx="5" fill="#2b6cb0"/><circle cx="27" cy="31" r="2" fill="#90cdf4"/>`,
+        uzayli: `<ellipse cx="32" cy="33" rx="15" ry="12" fill="#48bb78"/><ellipse cx="26" cy="32" rx="3.5" ry="5" fill="#1a202c"/><ellipse cx="38" cy="32" rx="3.5" ry="5" fill="#1a202c"/>`
+      }[sekil] || "";
+
+      return `<svg width="48" height="48" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="g-${sekil}" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.35"/>
+            <stop offset="100%" stop-color="${anaRenk}" stop-opacity="1"/>
+          </radialGradient>
+        </defs>
+        <circle cx="32" cy="34" r="27" fill="rgba(0,0,0,0.22)"/>
+        <circle cx="32" cy="32" r="27" fill="url(#g-${sekil})" stroke="${halkaRenk}" stroke-width="4"/>
+        ${icIcerik}
+      </svg>`;
+    }
+
     const KARAKTERLER = [
-      { id: "aslan", ad: "Aslan (GS)", ikon: "🦁", varsayilanRenk: "#d92626", halka: "#f5b700" },
-      { id: "kanarya", ad: "Kanarya (FB)", ikon: "🐤", varsayilanRenk: "#102a71", halka: "#f5c400" },
-      { id: "kartal", ad: "Kartal (BJK)", ikon: "🦅", varsayilanRenk: "#1c1c1c", halka: "#ffffff" },
-      { id: "gezgin", ad: "Gezgin", ikon: "🧭", varsayilanRenk: "#145344", halka: "#d5d0c5" },
-      { id: "sovalye", ad: "Şövalye", ikon: "🛡️", varsayilanRenk: "#4a5568", halka: "#edf2f7" },
-      { id: "ninja", ad: "Ninja", ikon: "🥷", varsayilanRenk: "#2d3748", halka: "#e53e3e" },
-      { id: "korsan", ad: "Korsan", ikon: "🏴‍☠️", varsayilanRenk: "#1a202c", halka: "#f6e05e" },
-      { id: "buyucu", ad: "Büyücü", ikon: "🧙", varsayilanRenk: "#553c9a", halka: "#e9d8fd" },
-      { id: "robot", ad: "Robot", ikon: "🤖", varsayilanRenk: "#2b6cb0", halka: "#bee3f8" },
-      { id: "samuray", ad: "Samuray", ikon: "⚔️", varsayilanRenk: "#9b2c2c", halka: "#fed7d7" },
-      { id: "astronot", ad: "Astronot", ikon: "👨‍🚀", varsayilanRenk: "#3182ce", halka: "#ffffff" },
-      { id: "uzayli", ad: "Uzaylı", ikon: "👽", varsayilanRenk: "#2f855a", halka: "#c6f6d5" }
+      { id: "aslan", ad: "Aslan (GS)", varsayilanRenk: "#d92626", halka: "#f5b700" },
+      { id: "kanarya", ad: "Kanarya (FB)", varsayilanRenk: "#102a71", halka: "#f5c400" },
+      { id: "kartal", ad: "Kartal (BJK)", varsayilanRenk: "#1c1c1c", halka: "#ffffff" },
+      { id: "gezgin", ad: "Gezgin", varsayilanRenk: "#145344", halka: "#d5d0c5" },
+      { id: "sovalye", ad: "Şövalye", varsayilanRenk: "#4a5568", halka: "#edf2f7" },
+      { id: "ninja", ad: "Ninja", varsayilanRenk: "#2d3748", halka: "#e53e3e" },
+      { id: "korsan", ad: "Korsan", varsayilanRenk: "#1a202c", halka: "#f6e05e" },
+      { id: "buyucu", ad: "Büyücü", varsayilanRenk: "#553c9a", halka: "#e9d8fd" },
+      { id: "robot", ad: "Robot", varsayilanRenk: "#2b6cb0", halka: "#bee3f8" },
+      { id: "samuray", ad: "Samuray", varsayilanRenk: "#9b2c2c", halka: "#fed7d7" },
+      { id: "astronot", ad: "Astronot", varsayilanRenk: "#3182ce", halka: "#ffffff" },
+      { id: "uzayli", ad: "Uzaylı", varsayilanRenk: "#2f855a", halka: "#c6f6d5" }
     ];
 
     const kayitli = JSON.parse(localStorage.getItem("yuruyenFatihProfil") || "null");
@@ -89,7 +125,7 @@
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "char-btn" + (k.id === seciliKarakter.id ? " active" : "");
-        btn.textContent = `${k.ikon} ${k.ad}`;
+        btn.innerHTML = `<span style="width:28px;height:28px;flex-shrink:0;display:inline-flex;">${svgRozet(k.id, k.varsayilanRenk, k.halka).replace('width="48" height="48"', 'width="28" height="28"')}</span><span>${k.ad}</span>`;
         btn.addEventListener("click", () => {
           seciliKarakter = k;
           renkInput.value = k.varsayilanRenk;
@@ -112,15 +148,14 @@
     let karakterMarker = null;
 
     function karakterIconOlustur(karakter, renk, nick) {
-      const halka = karakter.halka || "#ffffff";
       return L.divIcon({
         className: "",
-        html: `<div style="position:relative;">
-          <div class="karakter-pin" style="background:${renk};border:3px solid ${halka};">${karakter.ikon}</div>
+        html: `<div class="karakter-wrap">
+          ${svgRozet(karakter.id, renk, karakter.halka || "#ffffff")}
           <div class="karakter-etiket">${nick}</div>
         </div>`,
-        iconSize: [42, 42],
-        iconAnchor: [21, 21]
+        iconSize: [48, 48],
+        iconAnchor: [24, 24]
       });
     }
 
@@ -130,7 +165,7 @@
       localStorage.setItem("yuruyenFatihProfil", JSON.stringify({ nick, renk, karakter: seciliKarakter }));
 
       document.getElementById("oyuncuBilgi").innerHTML =
-        `Aktif Oyuncu: <span style="color:${renk};">${seciliKarakter.ikon} ${nick}</span>`;
+        `Aktif Oyuncu: <span style="color:${renk};">${seciliKarakter.ad} · ${nick}</span>`;
 
       if (routeLine) harita.removeLayer(routeLine);
       routeLine = L.polyline(pathCoords, { color: renk, weight: 5 }).addTo(harita);
