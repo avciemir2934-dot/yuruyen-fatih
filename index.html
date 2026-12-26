@@ -9,58 +9,166 @@
     body { margin: 0; font-family: system-ui, sans-serif; background: #f5f2eb; color: #1c2421; }
     .panel { padding: 16px; max-width: 720px; margin: 0 auto; }
     h1 { margin: 6px 0; font-size: 2rem; }
-    button { background: #145344; color: #fff; border: 0; padding: 12px 18px; border-radius: 10px; font-size: 1rem; cursor: pointer; }
-    #status { margin: 10px 0; font-size: 0.92rem; color: #3d4d47; }
-    #map { height: 62vh; width: 100%; border-radius: 14px; border: 1px solid #d5d0c5; }
+    .setup { display: grid; gap: 10px; background: #fff; padding: 14px; border-radius: 12px; border: 1px solid #d5d0c5; margin-bottom: 12px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    input[type="text"] { flex: 1; min-width: 160px; padding: 10px 12px; border-radius: 8px; border: 1px solid #c5c0b5; font-size: 1rem; }
+    .chars { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 8px; }
+    .char-btn { background: #f5f2eb; color: #1c2421; border: 2px solid transparent; padding: 8px 10px; border-radius: 10px; font-size: 0.92rem; cursor: pointer; text-align: left; }
+    .char-btn.active { border-color: #145344; font-weight: 700; background: #e8efe9; }
+    button.primary { background: #145344; color: #fff; border: 0; padding: 12px 18px; border-radius: 10px; font-size: 1rem; cursor: pointer; }
+    #oyuncuBilgi { font-weight: 600; margin-top: 6px; }
+    #durum { margin: 10px 0; font-size: 0.92rem; color: #3d4d47; }
+    #harita { height: 58vh; width: 100%; border-radius: 14px; border: 1px solid #d5d0c5; }
+    .karakter-pin {
+      width: 42px; height: 42px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.35);
+      transform: translate(-50%, -50%);
+    }
+    .karakter-etiket {
+      position: absolute; top: 44px; left: 50%; transform: translateX(-50%);
+      background: rgba(28, 36, 33, 0.9); color: #fff; padding: 2px 7px;
+      border-radius: 999px; font-size: 11px; white-space: nowrap;
+    }
   </style>
 </head>
 <body>
   <div class="panel">
     <small>KİŞİSEL KEŞİF HARİTAN</small>
     <h1>Yürü. Keşfet. Kazan.</h1>
-    <p>Her adımda haritan büyüsün; yürüdüğün rotayı ve alanları işaretle.</p>
-    <button id="startBtn">Konum erişimine izin ver</button>
-    <div id="status">Konum izni bekleniyor.</div>
-    <div id="map"></div>
+
+    <div class="setup" id="kurulum">
+      <div class="row">
+        <input id="nickInput" type="text" maxlength="16" placeholder="Nickini yaz (ör. Fatih)" />
+        <label>Renk: <input id="renkInput" type="color" value="#d92626" /></label>
+      </div>
+      <div class="chars" id="karakterSecici"></div>
+      <button class="primary" id="baslat">Oyuna Başla & Konum İzni Ver</button>
+    </div>
+
+    <div id="oyuncuBilgi"></div>
+    <div id="durum">Başlamak için nick, renk ve karakter seç.</div>
+    <div id="harita"></div>
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    const map = L.map("map").setView([41.0082, 28.9784], 15);
+    const KARAKTERLER = [
+      { id: "aslan", ad: "Aslan (GS)", ikon: "🦁", varsayilanRenk: "#d92626", halka: "#f5b700" },
+      { id: "kanarya", ad: "Kanarya (FB)", ikon: "🐤", varsayilanRenk: "#102a71", halka: "#f5c400" },
+      { id: "kartal", ad: "Kartal (BJK)", ikon: "🦅", varsayilanRenk: "#1c1c1c", halka: "#ffffff" },
+      { id: "gezgin", ad: "Gezgin", ikon: "🧭", varsayilanRenk: "#145344", halka: "#d5d0c5" },
+      { id: "sovalye", ad: "Şövalye", ikon: "🛡️", varsayilanRenk: "#4a5568", halka: "#edf2f7" },
+      { id: "ninja", ad: "Ninja", ikon: "🥷", varsayilanRenk: "#2d3748", halka: "#e53e3e" },
+      { id: "korsan", ad: "Korsan", ikon: "🏴‍☠️", varsayilanRenk: "#1a202c", halka: "#f6e05e" },
+      { id: "buyucu", ad: "Büyücü", ikon: "🧙", varsayilanRenk: "#553c9a", halka: "#e9d8fd" },
+      { id: "robot", ad: "Robot", ikon: "🤖", varsayilanRenk: "#2b6cb0", halka: "#bee3f8" },
+      { id: "samuray", ad: "Samuray", ikon: "⚔️", varsayilanRenk: "#9b2c2c", halka: "#fed7d7" },
+      { id: "astronot", ad: "Astronot", ikon: "👨‍🚀", varsayilanRenk: "#3182ce", halka: "#ffffff" },
+      { id: "uzayli", ad: "Uzaylı", ikon: "👽", varsayilanRenk: "#2f855a", halka: "#c6f6d5" }
+    ];
+
+    const kayitli = JSON.parse(localStorage.getItem("yuruyenFatihProfil") || "null");
+    let seciliKarakter = KARAKTERLER.find(k => k.id === kayitli?.karakter?.id) || KARAKTERLER[0];
+
+    const nickInput = document.getElementById("nickInput");
+    const renkInput = document.getElementById("renkInput");
+    const seciciEl = document.getElementById("karakterSecici");
+
+    if (kayitli) {
+      nickInput.value = kayitli.nick || "";
+      renkInput.value = kayitli.renk || seciliKarakter.varsayilanRenk;
+    } else {
+      renkInput.value = seciliKarakter.varsayilanRenk;
+    }
+
+    function karakterleriCiz() {
+      seciciEl.innerHTML = "";
+      KARAKTERLER.forEach((k) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "char-btn" + (k.id === seciliKarakter.id ? " active" : "");
+        btn.textContent = `${k.ikon} ${k.ad}`;
+        btn.addEventListener("click", () => {
+          seciliKarakter = k;
+          renkInput.value = k.varsayilanRenk;
+          karakterleriCiz();
+        });
+        seciciEl.appendChild(btn);
+      });
+    }
+    karakterleriCiz();
+
+    const harita = L.map("harita").setView([41.0082, 28.9784], 15);
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
       attribution: "&copy; OpenStreetMap"
-    }).addTo(map);
+    }).addTo(harita);
 
     const pathCoords = [];
-    const routeLine = L.polyline([], { color: "#145344", weight: 5 }).addTo(map);
-    let marker = null;
-    let claimedPolygon = null;
+    let routeLine = null;
+    let claimsPolygon = null;
+    let karakterMarker = null;
 
-    document.getElementById("startBtn").addEventListener("click", () => {
-      const statusEl = document.getElementById("status");
+    function karakterIconOlustur(karakter, renk, nick) {
+      const halka = karakter.halka || "#ffffff";
+      return L.divIcon({
+        className: "",
+        html: `<div style="position:relative;">
+          <div class="karakter-pin" style="background:${renk};border:3px solid ${halka};">${karakter.ikon}</div>
+          <div class="karakter-etiket">${nick}</div>
+        </div>`,
+        iconSize: [42, 42],
+        iconAnchor: [21, 21]
+      });
+    }
+
+    document.getElementById("baslat").addEventListener("click", () => {
+      const nick = (nickInput.value || "").trim() || "Oyuncu";
+      const renk = renkInput.value || seciliKarakter.varsayilanRenk;
+      localStorage.setItem("yuruyenFatihProfil", JSON.stringify({ nick, renk, karakter: seciliKarakter }));
+
+      document.getElementById("oyuncuBilgi").innerHTML =
+        `Aktif Oyuncu: <span style="color:${renk};">${seciliKarakter.ikon} ${nick}</span>`;
+
+      if (routeLine) harita.removeLayer(routeLine);
+      routeLine = L.polyline(pathCoords, { color: renk, weight: 5 }).addTo(harita);
+
+      const durumEl = document.getElementById("durum");
       if (!navigator.geolocation) {
-        statusEl.textContent = "Tarayıcı konum erişimini desteklemiyor.";
+        durumEl.textContent = "Tarayıcı konum erişimini desteklemiyor.";
         return;
       }
-      statusEl.textContent = "Konum alınıyor...";
+
+      durumEl.textContent = "Konum alınıyor...";
       navigator.geolocation.watchPosition(
         (pos) => {
           const latlng = [pos.coords.latitude, pos.coords.longitude];
           pathCoords.push(latlng);
           routeLine.setLatLngs(pathCoords);
-          if (!marker) marker = L.circleMarker(latlng, { radius: 8, color: "#145344", fillOpacity: 0.9 }).addTo(map);
-          else marker.setLatLng(latlng);
-          map.setView(latlng, 16);
+
+          const icon = karakterIconOlustur(seciliKarakter, renk, nick);
+          if (!karakterMarker) {
+            karakterMarker = L.marker(latlng, { icon }).addTo(harita);
+          } else {
+            karakterMarker.setLatLng(latlng);
+            karakterMarker.setIcon(icon);
+          }
+          harita.setView(latlng, 16);
 
           if (pathCoords.length >= 4) {
-            if (claimedPolygon) map.removeLayer(claimedPolygon);
-            claimedPolygon = L.polygon(pathCoords, { color: "#145344", fillOpacity: 0.22 }).addTo(map);
+            if (claimsPolygon) harita.removeLayer(claimsPolygon);
+            claimsPolygon = L.polygon(pathCoords, {
+              color: renk,
+              fillColor: renk,
+              fillOpacity: 0.25
+            }).addTo(harita);
           }
-          statusEl.textContent = `Aktif rota: ${pathCoords.length} nokta kaydedildi.`;
+          durumEl.textContent = `${nick} · Aktif rota: ${pathCoords.length} nokta kaydedildi.`;
         },
         (err) => {
-          statusEl.textContent = `Konum izni kapalı veya hata var: ${err.message}`;
+          durumEl.textContent = `Konum izni kapalı veya hata var: ${err.message}`;
         },
         { enableHighAccuracy: true, maximumAge: 2000 }
       );
