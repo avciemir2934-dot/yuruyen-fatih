@@ -5,33 +5,51 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>YÜRİYEN FATİH</title>
   <style>
-    :root { --bg:#0f172a; --surface:#1e293b; --soft:#273549; --border:rgba(148,163,184,0.22); --text:#f8fafc; --muted:#94a3b8; --accent:#10b981; }
-    body.acik { --bg:#f1f5f9; --surface:#fff; --soft:#e2e8f0; --border:rgba(15,23,42,0.14); --text:#0f172a; --muted:#475569; }
-    * { box-sizing:border-box; }
-    body { margin:0; font-family:system-ui,sans-serif; background:var(--bg); color:var(--text); }
-    .app { max-width:920px; margin:0 auto; padding:14px; display:grid; gap:12px; }
-    .card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:14px; display:grid; gap:10px; }
-    .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:space-between; }
-    .brand { display:flex; gap:10px; align-items:center; }
-    .logo { width:42px; height:42px; border-radius:12px; background:linear-gradient(135deg,#064e3b,#0284c7); display:grid; place-items:center; }
-    button { background:var(--soft); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:8px 12px; font-weight:700; cursor:pointer; }
-    .primary { background:var(--accent); color:#fff; border:0; padding:12px 16px; width:100%; }
-    input[type="text"] { flex:1; min-width:160px; background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:10px 12px; }
-    .chars { display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:8px; }
-    .char.active { border-color:var(--accent); background:rgba(16,185,129,0.16); }
-    .stats { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
-    @media (min-width:640px) { .stats { grid-template-columns:repeat(4,1fr); } }
-    .map { position:relative; min-height:280px; border-radius:16px; border:1px solid var(--border); background:var(--soft); padding:18px; display:grid; align-content:center; justify-items:center; gap:10px; text-align:center; }
-    .chips { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
-    .chip { background:rgba(15,23,42,0.8); color:#fff; padding:6px 12px; border-radius:999px; font-size:13px; }
-    .fabs { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; }
-    .grid2 { display:grid; gap:12px; }
-    @media (min-width:720px) { .grid2 { grid-template-columns:1fr 1fr; } }
-    .item { display:flex; justify-content:space-between; background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:9px 12px; }
-    .modal { position:fixed; inset:0; background:rgba(2,6,23,0.75); display:none; place-items:center; padding:16px; z-index:99; }
-    .modal.open { display:grid; }
-    .box { background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:20px; width:100%; max-width:340px; text-align:center; display:grid; gap:12px; }
-    .gizli { display:none; }
+    :root {
+      --bg: #0f172a; --surface: #1e293b; --soft: #273549;
+      --border: rgba(148,163,184,0.22); --text: #f8fafc; --muted: #94a3b8;
+      --accent: #10b981; --accent-dark: #059669;
+    }
+    body.acik-tema {
+      --bg: #f1f5f9; --surface: #ffffff; --soft: #e2e8f0;
+      --border: rgba(15,23,42,0.14); --text: #0f172a; --muted: #475569;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); }
+    .app { max-width: 940px; margin: 0 auto; padding: 14px; display: grid; gap: 12px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 14px; display: grid; gap: 10px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+    .brand { display: flex; gap: 12px; align-items: center; }
+    .logo {
+      width: 44px; height: 44px; border-radius: 14px;
+      background: linear-gradient(135deg, #064e3b, #0284c7);
+      border: 1px solid rgba(245,158,11,0.55); display: grid; place-items: center;
+    }
+    .pill { background: rgba(16,185,129,0.16); color: #10b981; border: 1px solid rgba(16,185,129,0.35); padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; }
+    button { background: var(--soft); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; font-weight: 700; cursor: pointer; }
+    .primary { background: linear-gradient(135deg, var(--accent), var(--accent-dark)); color: #fff; border: 0; padding: 13px 16px; width: 100%; font-size: 15px; }
+    input[type="text"] { flex: 1; min-width: 170px; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 11px 14px; }
+    .color-box { display: flex; align-items: center; gap: 8px; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 7px 12px; font-size: 13px; color: var(--muted); }
+    .chars { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+    .char.active { border-color: var(--accent); background: rgba(16,185,129,0.16); }
+    .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    @media (min-width: 640px) { .stats { grid-template-columns: repeat(4, 1fr); } }
+    .stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; }
+    .stat-val { font-size: 16px; font-weight: 800; margin-top: 2px; }
+    .map-shell { position: relative; border-radius: 18px; overflow: hidden; border: 1px solid var(--border); background: var(--soft); min-height: 320px; }
+    #haritaCanvas { width: 100%; height: 320px; display: block; }
+    .toast { position: absolute; left: 12px; top: 12px; background: rgba(15,23,42,0.9); color: #f8fafc; border: 1px solid var(--border); padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .fabs { position: absolute; right: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .fab { background: rgba(15,23,42,0.92); color: #fff; border: 1px solid rgba(255,255,255,0.2); border-radius: 999px; padding: 10px 14px; }
+    .grid2 { display: grid; gap: 12px; }
+    @media (min-width: 720px) { .grid2 { grid-template-columns: 1fr 1fr; } }
+    .item { display: flex; justify-content: space-between; align-items: center; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; font-size: 14px; }
+    .alert { display: none; justify-content: space-between; align-items: center; background: rgba(239,68,68,0.2); border: 1px solid rgba(239,68,68,0.55); color: #fecaca; padding: 10px 14px; border-radius: 12px; font-weight: 700; }
+    .alert.show { display: flex; }
+    .modal { position: fixed; inset: 0; background: rgba(2,6,23,0.78); display: none; place-items: center; padding: 16px; z-index: 99; }
+    .modal.open { display: grid; }
+    .box { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 20px; width: 100%; max-width: 350px; text-align: center; display: grid; gap: 12px; }
+    .gizli { display: none; }
   </style>
 </head>
 <body>
@@ -40,14 +58,15 @@
       <div class="row">
         <div class="brand">
           <div class="logo">
-            <svg width="26" height="26" viewBox="0 0 32 32" fill="none"><path d="M16 4L26 9V17.5C26 23.2 21.8 26.8 16 29C10.2 26.8 6 23.2 6 17.5V9L16 4Z" fill="#10b981" stroke="#fbbf24" stroke-width="1.8"/><path d="M16 9.5L18.3 14.2L23.5 14.9L19.7 18.6L20.6 23.8L16 21.3L11.4 23.8L12.3 18.6L8.5 14.9L13.7 14.2L16 9.5Z" fill="#fef3c7"/></svg>
+            <svg width="28" height="28" viewBox="0 0 32 32" fill="none"><path d="M16 4L26 9V17.5C26 23.2 21.8 26.8 16 29C10.2 26.8 6 23.2 6 17.5V9L16 4Z" fill="#10b981" stroke="#fbbf24" stroke-width="1.8"/><path d="M16 9.5L18.3 14.2L23.5 14.9L19.7 18.6L20.6 23.8L16 21.3L11.4 23.8L12.3 18.6L8.5 14.9L13.7 14.2L16 9.5Z" fill="#fef3c7"/></svg>
           </div>
           <div>
             <h1 style="margin:0;font-size:20px;">YÜRİYEN FATİH</h1>
-            <small style="color:var(--muted);">Adım AT Fetih YAP · Seri: 0 gün · Herkese açık harita</small>
+            <small id="seriBilgi" style="color:var(--muted);">Adım AT Fetih YAP · Seri: 0 gün · Herkese açık harita</small>
           </div>
         </div>
         <div class="row">
+          <div class="pill">Aktif: 1 Oyuncu</div>
           <button type="button" id="sesBtn">Ses: Açık</button>
           <button type="button" id="temaBtn">Tema: Koyu</button>
           <button type="button" id="ayarBtn">Karakter / Ayar</button>
@@ -55,28 +74,33 @@
       </div>
     </header>
 
+    <div class="alert" id="isgalUyarisi">
+      <span id="isgalMetni">Alanınız işgal ediliyor!</span>
+      <button type="button" id="uyariKapatBtn">Tamam</button>
+    </div>
+
     <section class="card" id="kurulum">
       <div class="row">
         <input id="nickInput" type="text" maxlength="16" placeholder="Oyuncu adını yaz (ör. Fatih)" />
-        <input id="renkInput" type="color" value="#10b981" />
+        <label class="color-box">Rota Rengi <input id="renkInput" type="color" value="#d92626" /></label>
       </div>
       <div class="chars" id="chars"></div>
-      <button type="button" class="primary" id="baslatBtn">Adım AT Fetih YAP — Oyuna Başla</button>
+      <button type="button" class="primary" id="baslatBtn">Adım AT Fetih YAP — Oyuna Başla & Konumu Aç</button>
     </section>
 
     <div class="stats">
-      <div class="card"><small style="color:var(--muted);">OYUNCU</small><strong id="oyuncuVal">Hazır değil</strong></div>
-      <div class="card"><small style="color:var(--muted);">MESAFE</small><strong id="mesafeVal">0 m</strong></div>
-      <div class="card"><small style="color:var(--muted);">ALAN</small><strong id="alanVal">0 m²</strong></div>
-      <div class="card"><small style="color:var(--muted);">DURUM</small><strong id="durumVal">Hazır</strong></div>
+      <div class="card"><div class="stat-label">Oyuncu</div><div class="stat-val" id="oyuncuVal">Hazır değil</div></div>
+      <div class="card"><div class="stat-label">Mesafe</div><div class="stat-val" id="mesafeVal">0 m</div></div>
+      <div class="card"><div class="stat-label">Alan</div><div class="stat-val" id="alanVal">0 m²</div></div>
+      <div class="card"><div class="stat-label">Yön / Hız</div><div class="stat-val" id="yonVal">0° · 0 km/s</div></div>
     </div>
 
-    <div class="map">
-      <strong id="haritaBaslik">Çevrimdışı Fetih Haritası Aktif</strong>
-      <div class="chips" id="alanChips"></div>
+    <div class="map-shell">
+      <div class="toast" id="durum">Çevrimdışı Fetih Haritası Aktif</div>
+      <canvas id="haritaCanvas" width="900" height="320"></canvas>
       <div class="fabs">
-        <button type="button" id="carkAcBtn">🎡 Çarkı Çevir</button>
-        <button type="button" id="konumBtn">📍 Konumuma Dön</button>
+        <button type="button" class="fab" id="carkAcBtn">🎡 Çarkı Çevir</button>
+        <button type="button" class="fab" id="konumBtn">📍 Konumuma Dön</button>
       </div>
     </div>
 
@@ -89,62 +113,172 @@
   <div class="modal" id="carkModal">
     <div class="box">
       <strong>Checkpoint Fetih Çarkı</strong>
-      <div id="carkSonuc" style="font-size:24px;font-weight:800;">Hazır</div>
+      <div id="carkSonuc" style="font-size:26px;font-weight:800;">Hazır</div>
       <button type="button" class="primary" id="carkCevirBtn">Çarkı Çevir</button>
       <button type="button" id="carkKapatBtn">Kapat</button>
     </div>
   </div>
 
   <script>
-    const KARAKTERLER = ["GS Formalı Adam","FB Formalı Adam","BJK Formalı Adam","Gezgin","Şövalye","Ninja"];
-    let secili = KARAKTERLER[0], ses = true, acik = false, mesafe = 0;
-    let alanlar = JSON.parse(localStorage.getItem("yf_dunya_alanlari_v1") || "null") || [
-      { nick:"KuzeyRüzgarı", m2:4200 }, { nick:"GeceKılıcı", m2:3100 }
-    ];
-    const charsEl = document.getElementById("chars");
-    KARAKTERLER.forEach((ad, i) => {
-      const b = document.createElement("button");
-      b.type = "button"; b.textContent = ad;
-      b.className = "char" + (i === 0 ? " active" : "");
-      b.onclick = () => { secili = ad; [...charsEl.children].forEach(x => x.classList.remove("active")); b.classList.add("active"); };
-      charsEl.appendChild(b);
-    });
-    function ciz() {
-      const nick = (document.getElementById("nickInput").value || "Oyuncu").trim() || "Oyuncu";
-      const benim = alanlar.filter(a => a.nick === nick).reduce((s,a) => s + a.m2, 0);
-      document.getElementById("alanVal").textContent = benim + " m²";
-      document.getElementById("mesafeVal").textContent = mesafe + " m";
-      document.getElementById("gorevVal").textContent = mesafe + " / 1000 m";
-      document.getElementById("alanChips").innerHTML = alanlar.slice(-6).map(a => `<span class="chip">${a.nick} · ${a.m2} m²</span>`).join("");
-      const map = new Map();
-      alanlar.forEach(a => map.set(a.nick, (map.get(a.nick) || 0) + a.m2));
-      if (!map.has(nick)) map.set(nick, benim);
-      const sirali = [...map.entries()].sort((a,b) => b[1] - a[1]);
-      document.getElementById("siralama").innerHTML = sirali.map(([k,v],i) => `<div class="item"><span>${i===0?"👑 ":"#" + (i+1) + " "}<b>${k}</b></span><span>${v} m²</span></div>`).join("");
-    }
-    document.getElementById("temaBtn").onclick = () => { acik = !acik; document.body.classList.toggle("acik", acik); document.getElementById("temaBtn").textContent = acik ? "Tema: Açık" : "Tema: Koyu"; };
-    document.getElementById("sesBtn").onclick = () => { ses = !ses; document.getElementById("sesBtn").textContent = ses ? "Ses: Açık" : "Ses: Kapalı"; };
-    document.getElementById("ayarBtn").onclick = () => document.getElementById("kurulum").classList.toggle("gizli");
-    document.getElementById("baslatBtn").onclick = () => {
-      const nick = (document.getElementById("nickInput").value || "Oyuncu").trim() || "Oyuncu";
-      document.getElementById("oyuncuVal").textContent = `${nick} (${secili})`;
-      document.getElementById("durumVal").textContent = "Aktif";
-      document.getElementById("kurulum").classList.add("gizli");
+    (function () {
+      const KARAKTERLER = [
+        { id: "gs", ad: "GS Formalı Adam", renk: "#d92626" },
+        { id: "fb", ad: "FB Formalı Adam", renk: "#102a71" },
+        { id: "bjk", ad: "BJK Formalı Adam", renk: "#111111" },
+        { id: "gezgin", ad: "Gezgin", renk: "#10b981" },
+        { id: "sovalye", ad: "Şövalye", renk: "#64748b" },
+        { id: "ninja", ad: "Ninja", renk: "#1f2937" }
+      ];
+      function read(k, f) {
+        try { const v = JSON.parse(localStorage.getItem(k) || "null"); return v ?? f; }
+        catch (_) { return f; }
+      }
+      function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} }
+
+      let profil = read("yf_profil_v1", { nick: "", renk: "#d92626", karakterId: "gs", sesAcik: true, tema: "koyu" });
+      let rota = read("yf_rota_v2", { coords: [], mesafe: 0, sonKonum: [41.0082, 28.9784] });
+      let alanlar = read("yf_dunya_alanlari_v1", [
+        { nick: "KuzeyRüzgarı", renk: "#38bdf8", m2: 4200 },
+        { nick: "GeceKılıcı", renk: "#f59e0b", m2: 3100 }
+      ]);
+      if (!Array.isArray(alanlar)) alanlar = [];
+      let seri = read("yf_seri_v1", { gun: 0, sonTarih: "" });
+
+      let secili = KARAKTERLER.find(k => k.id === profil.karakterId) || KARAKTERLER[0];
+      const nickInput = document.getElementById("nickInput");
+      const renkInput = document.getElementById("renkInput");
+      nickInput.value = profil.nick || "";
+      renkInput.value = profil.renk || secili.renk;
+
+      function temaUygula() {
+        document.body.classList.toggle("acik-tema", profil.tema === "acik");
+        document.getElementById("temaBtn").textContent = profil.tema === "acik" ? "Tema: Açık" : "Tema: Koyu";
+        document.getElementById("sesBtn").textContent = profil.sesAcik ? "Ses: Açık" : "Ses: Kapalı";
+      }
+      temaUygula();
+
+      const charsEl = document.getElementById("chars");
+      charsEl.innerHTML = KARAKTERLER.map(k =>
+        `<button type="button" class="char ${k.id === secili.id ? "active" : ""}" data-id="${k.id}">${k.ad}</button>`
+      ).join("");
+      charsEl.querySelectorAll(".char").forEach(btn => {
+        btn.addEventListener("click", () => {
+          secili = KARAKTERLER.find(k => k.id === btn.dataset.id) || KARAKTERLER[0];
+          profil.karakterId = secili.id;
+          profil.renk = secili.renk;
+          renkInput.value = secili.renk;
+          write("yf_profil_v1", profil);
+          charsEl.querySelectorAll(".char").forEach(b => b.classList.toggle("active", b === btn));
+        });
+      });
+
+      function aktifNick() { return (nickInput.value || profil.nick || "").trim() || "Oyuncu"; }
+
+      function haritaCiz() {
+        const cv = document.getElementById("haritaCanvas");
+        const ctx = cv.getContext("2d");
+        const w = cv.width, h = cv.height;
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = profil.tema === "acik" ? "#e2e8f0" : "#162235";
+        ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = "rgba(148,163,184,0.16)";
+        for (let x = 0; x < w; x += 48) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+        for (let y = 0; y < h; y += 48) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+
+        const nick = aktifNick();
+        const benim = alanlar.filter(a => a.nick === nick).reduce((s, a) => s + (a.m2 || 0), 0);
+        ctx.fillStyle = "rgba(16,185,129,0.22)";
+        ctx.strokeStyle = renkInput.value || "#10b981";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(w / 2, h / 2, Math.min(110, 48 + Math.sqrt(Math.max(100, benim)) * 0.6), 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "700 15px system-ui,sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(`${nick} · ${Math.round(benim)} m²`, w / 2, h / 2 + 4);
+      }
+
+      function ciz() {
+        const nick = aktifNick();
+        const mesafe = Number(rota.mesafe || 0);
+        const benim = alanlar.filter(a => a.nick === nick).reduce((s, a) => s + (a.m2 || 0), 0);
+        document.getElementById("seriBilgi").textContent = `Adım AT Fetih YAP · Seri: ${seri.gun || 0} gün · Herkese açık harita`;
+        document.getElementById("mesafeVal").textContent = mesafe >= 1000 ? `${(mesafe / 1000).toFixed(2)} km` : `${Math.round(mesafe)} m`;
+        document.getElementById("alanVal").textContent = `${Math.round(benim).toLocaleString("tr-TR")} m²`;
+        document.getElementById("gorevVal").textContent = `${Math.round(mesafe)} / 1000 m`;
+
+        const map = new Map();
+        alanlar.forEach(a => map.set(a.nick, (map.get(a.nick) || 0) + (a.m2 || 0)));
+        if (!map.has(nick)) map.set(nick, benim);
+        const sirali = [...map.entries()].sort((a, b) => b[1] - a[1]);
+        document.getElementById("siralama").innerHTML = sirali.map(([k, v], i) =>
+          `<div class="item"><span>${i === 0 ? "👑 " : `#${i + 1} `}<strong>${k}</strong></span><span>${Math.round(v)} m²</span></div>`
+        ).join("");
+        haritaCiz();
+      }
+
+      document.getElementById("temaBtn").addEventListener("click", () => {
+        profil.tema = profil.tema === "acik" ? "koyu" : "acik";
+        write("yf_profil_v1", profil); temaUygula(); haritaCiz();
+      });
+      document.getElementById("sesBtn").addEventListener("click", () => {
+        profil.sesAcik = !profil.sesAcik;
+        write("yf_profil_v1", profil); temaUygula();
+      });
+      document.getElementById("ayarBtn").addEventListener("click", () => {
+        document.getElementById("kurulum").classList.toggle("gizli");
+      });
+      document.getElementById("uyariKapatBtn").addEventListener("click", () => {
+        document.getElementById("isgalUyarisi").classList.remove("show");
+      });
+
+      document.getElementById("baslatBtn").addEventListener("click", () => {
+        profil.nick = aktifNick(); profil.renk = renkInput.value || "#d92626";
+        write("yf_profil_v1", profil);
+        const bugun = new Date().toISOString().slice(0, 10);
+        if (seri.sonTarih !== bugun) { seri = { gun: (seri.gun || 0) + 1, sonTarih: bugun }; write("yf_seri_v1", seri); }
+        document.getElementById("oyuncuVal").textContent = `${profil.nick} (${secili.ad})`;
+        document.getElementById("kurulum").classList.add("gizli");
+        document.getElementById("durum").textContent = `${profil.nick} · Aktif`;
+        if (navigator.geolocation) {
+          navigator.geolocation.getCurrentPosition(
+            p => {
+              rota.sonKonum = [p.coords.latitude, p.coords.longitude];
+              write("yf_rota_v2", rota);
+              document.getElementById("yonVal").textContent = `${Math.round(p.coords.heading || 0)}° · ${((p.coords.speed || 0) * 3.6).toFixed(1)} km/s`;
+              ciz();
+            },
+            () => { document.getElementById("durum").textContent = "GPS izni kapalı · Çevrimdışı mod aktif"; }
+          );
+        }
+        ciz();
+      });
+
+      document.getElementById("konumBtn").addEventListener("click", () => {
+        rota.mesafe = Number(rota.mesafe || 0) + 50;
+        write("yf_rota_v2", rota);
+        document.getElementById("durum").textContent = "Konum güncellendi (+50 m)";
+        ciz();
+      });
+
+      const modal = document.getElementById("carkModal");
+      document.getElementById("carkAcBtn").addEventListener("click", () => {
+        document.getElementById("carkSonuc").textContent = "Hazır"; modal.classList.add("open");
+      });
+      document.getElementById("carkKapatBtn").addEventListener("click", () => modal.classList.remove("open"));
+      document.getElementById("carkCevirBtn").addEventListener("click", () => {
+        const odul = [120, 250, 450, 750, 1200][Math.floor(Math.random() * 5)];
+        const nick = aktifNick();
+        alanlar.push({ nick, renk: renkInput.value || "#10b981", m2: odul });
+        write("yf_dunya_alanlari_v1", alanlar);
+        document.getElementById("carkSonuc").textContent = `+${odul} m²`;
+        ciz();
+      });
+
       ciz();
-    };
-    document.getElementById("konumBtn").onclick = () => { mesafe += 50; document.getElementById("haritaBaslik").textContent = "Konum güncellendi (+50 m)"; ciz(); };
-    const modal = document.getElementById("carkModal");
-    document.getElementById("carkAcBtn").onclick = () => { document.getElementById("carkSonuc").textContent = "Hazır"; modal.classList.add("open"); };
-    document.getElementById("carkKapatBtn").onclick = () => modal.classList.remove("open");
-    document.getElementById("carkCevirBtn").onclick = () => {
-      const odul = [120,250,450,750,1200][Math.floor(Math.random()*5)];
-      const nick = (document.getElementById("nickInput").value || "Oyuncu").trim() || "Oyuncu";
-      alanlar.push({ nick, m2: odul });
-      localStorage.setItem("yf_dunya_alanlari_v1", JSON.stringify(alanlar));
-      document.getElementById("carkSonuc").textContent = `+${odul} m²`;
-      ciz();
-    };
-    ciz();
+    })();
   </script>
 </body>
 </html>
