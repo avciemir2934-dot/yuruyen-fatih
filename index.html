@@ -100,7 +100,13 @@
 
     <div class="grid2">
       <section class="card"><strong>Günlük Görevler</strong><div id="gorevler"></div></section>
-      <section class="card"><strong>Padişah Sıralaması</strong><div id="siralama"></div></section>
+      <section class="card">
+        <div class="row">
+          <strong>Padişah Sıralaması</strong>
+          <button type="button" id="temizleBtn">Eski Kayıtları Birleştir</button>
+        </div>
+        <div id="siralama"></div>
+      </section>
     </div>
   </div>
 
@@ -145,12 +151,21 @@
       renkInput.value = profil.renk || secili.renk;
       temaSelect.value = profil.tema || "koyu";
 
+      function aktifNick() {
+        return (nickInput.value || profil.nick || "Oyuncu").trim() || "Oyuncu";
+      }
+
+      function normalizeNick(isim) {
+        const aktif = aktifNick();
+        return (isim === "Oyuncu" && aktif !== "Oyuncu") ? aktif : isim;
+      }
+
       let map, tileLayer, circleLayer;
       function initMap() {
         const canvas = document.getElementById("fallbackCanvas");
         if (!window.L) { document.getElementById("durumBadge").textContent = "Çevrimdışı Fetih Haritası Aktif"; return; }
         try {
-          map = L.map("leafletMap", { zoomControl:false }).setView(rota.sonKonum || [41.0082, 28.9784], 14);
+          map = L.map("leafletMap", { zoomControl:false }).setView(rota.sonKonum || [41.0082, 28.9784], 15);
           setTileLayer(temaSelect.value);
           tileLayer.on("tileerror", () => { canvas.style.display = "block"; document.getElementById("durumBadge").textContent = "Uydu/Tile Yedek Harita Aktif"; });
           canvas.style.display = "none";
@@ -188,15 +203,15 @@
         ctx.strokeStyle = "rgba(148,163,184,.2)";
         for (let x = 0; x < cv.width; x += 48) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, cv.height); ctx.stroke(); }
         for (let y = 0; y < cv.height; y += 48) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(cv.width, y); ctx.stroke(); }
-        const nick = (nickInput.value || profil.nick || "Oyuncu").trim() || "Oyuncu";
-        const benim = alanlar.filter(a => a.nick === nick).reduce((s, a) => s + (a.m2 || 0), 0);
+        const nick = aktifNick();
+        const benim = alanlar.filter(a => normalizeNick(a.nick) === nick).reduce((s, a) => s + (a.m2 || 0), 0);
         ctx.fillStyle = "rgba(16,185,129,.25)";
         ctx.strokeStyle = renkInput.value || "#10b981";
         ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.arc(cv.width/2, cv.height/2, Math.min(115, 46 + Math.sqrt(Math.max(100, benim)) * .5), 0, Math.PI*2);
+        ctx.beginPath(); ctx.arc(cv.width/2, cv.height/2, Math.min(125, 48 + Math.sqrt(Math.max(100, benim) / Math.PI) * .65), 0, Math.PI*2);
         ctx.fill(); ctx.stroke();
         ctx.fillStyle = "#fff"; ctx.font = "700 15px system-ui,sans-serif"; ctx.textAlign = "center";
-        ctx.fillText(`${secili.ikon} ${nick} · ${Math.round(benim)} m²`, cv.width/2, cv.height/2 + 4);
+        ctx.fillText(`${secili.ikon} ${nick} · ${Math.round(benim).toLocaleString("tr-TR")} m²`, cv.width/2, cv.height/2 + 4);
       }
 
       const charsEl = document.getElementById("chars");
@@ -212,47 +227,68 @@
       }));
 
       function render() {
-        const nick = (nickInput.value || profil.nick || "Oyuncu").trim() || "Oyuncu";
+        const nick = aktifNick();
         const m = Number(rota.mesafe || 0);
-        const benim = alanlar.filter(a => a.nick === nick).reduce((s, a) => s + (a.m2 || 0), 0);
+        const benim = alanlar.filter(a => normalizeNick(a.nick) === nick).reduce((s, a) => s + (a.m2 || 0), 0);
+        const fetihSayisi = alanlar.filter(a => normalizeNick(a.nick) === nick).length;
+        document.getElementById("oyuncuVal").textContent = `${secili.ikon} ${nick}`;
         document.getElementById("seriBilgi").textContent = `Adım AT Fetih YAP · Seri: ${seri.gun || 0} gün · Herkese açık harita`;
         document.getElementById("mesafeVal").textContent = m >= 1000 ? `${(m/1000).toFixed(2)} km` : `${Math.round(m)} m`;
         document.getElementById("alanVal").textContent = `${Math.round(benim).toLocaleString("tr-TR")} m²`;
         document.getElementById("carkHakVal").textContent = seri.carkKullanildi ? "0 / 1" : "1 / 1";
         document.getElementById("gorevler").innerHTML = [
           ["1 km yürü", `${Math.min(1000, Math.round(m))} / 1000 m`],
-          ["3 bölge fethet", `${Math.min(3, alanlar.filter(a => a.nick === nick).length)} / 3`],
+          ["3 bölge fethet", `${Math.min(3, fetihSayisi)} / 3`],
           ["Günlük çarkı çevir", seri.carkKullanildi ? "Tamamlandı" : "Bekliyor"]
         ].map(([g, d]) => `<div class="item"><span>${g}</span><strong>${d}</strong></div>`).join("");
+
         const mapSum = new Map();
-        alanlar.forEach(a => mapSum.set(a.nick, (mapSum.get(a.nick) || 0) + (a.m2 || 0)));
+        alanlar.forEach(a => {
+          const anahtar = normalizeNick(a.nick);
+          mapSum.set(anahtar, (mapSum.get(anahtar) || 0) + (a.m2 || 0));
+        });
         if (!mapSum.has(nick)) mapSum.set(nick, benim);
         document.getElementById("siralama").innerHTML = [...mapSum.entries()].sort((a,b) => b[1]-a[1])
-          .map(([k,v],i) => `<div class="item"><span>${i===0?"👑 ":"#"+(i+1)+" "}<strong>${k}</strong></span><span>${Math.round(v)} m²</span></div>`).join("");
+          .map(([k,v],i) => `<div class="item"><span>${i===0?"👑 ":"#"+(i+1)+" "}<strong>${k}</strong></span><span>${Math.round(v).toLocaleString("tr-TR")} m²</span></div>`).join("");
+
         if (map && rota.sonKonum) {
           if (circleLayer) map.removeLayer(circleLayer);
-          circleLayer = L.circle(rota.sonKonum, { radius: Math.max(80, Math.sqrt(Math.max(100, benim)) * 2), color: renkInput.value }).addTo(map);
+          const yaricapMetre = Math.max(95, Math.sqrt(Math.max(100, benim) / Math.PI));
+          circleLayer = L.circle(rota.sonKonum, {
+            radius: yaricapMetre,
+            color: renkInput.value || "#10b981",
+            fillOpacity: 0.25
+          }).addTo(map);
         }
         drawCanvas();
       }
+
+      document.getElementById("temizleBtn").addEventListener("click", () => {
+        const nick = aktifNick();
+        alanlar = alanlar.map(a => ({ ...a, nick: normalizeNick(a.nick) }));
+        if (nick === "Oyuncu") alanlar = alanlar.filter(a => a.nick !== "Oyuncu");
+        write("yf_dunya_alanlari_v1", alanlar);
+        render();
+      });
 
       temaSelect.addEventListener("change", () => { profil.tema = temaSelect.value; write("yf_profil_v1", profil); temaUygula(); });
       document.getElementById("sesBtn").addEventListener("click", () => { profil.sesAcik = !profil.sesAcik; write("yf_profil_v1", profil); temaUygula(); });
       document.getElementById("ayarBtn").addEventListener("click", () => document.getElementById("kurulum").classList.toggle("gizli"));
       document.getElementById("baslatBtn").addEventListener("click", () => {
-        profil.nick = (nickInput.value || "Oyuncu").trim() || "Oyuncu"; profil.renk = renkInput.value;
+        profil.nick = aktifNick(); profil.renk = renkInput.value;
+        alanlar = alanlar.map(a => ({ ...a, nick: normalizeNick(a.nick) }));
+        write("yf_dunya_alanlari_v1", alanlar);
         if (seri.sonTarih !== bugun) { seri.gun = (seri.gun || 0) + 1; seri.sonTarih = bugun; write("yf_seri_v1", seri); }
         write("yf_profil_v1", profil);
-        document.getElementById("oyuncuVal").textContent = `${secili.ikon} ${profil.nick}`;
         document.getElementById("kurulum").classList.add("gizli");
         if (navigator.geolocation) {
-          navigator.geolocation.getCurrentPosition(p => { rota.sonKonum = [p.coords.latitude, p.coords.longitude]; write("yf_rota_v2", rota); if (map) map.setView(rota.sonKonum, 16); render(); });
+          navigator.geolocation.getCurrentPosition(p => { rota.sonKonum = [p.coords.latitude, p.coords.longitude]; write("yf_rota_v2", rota); if (map) map.setView(rota.sonKonum, 15); render(); });
         }
         render();
       });
       document.getElementById("konumBtn").addEventListener("click", () => {
         rota.mesafe = Number(rota.mesafe || 0) + 50; write("yf_rota_v2", rota);
-        if (map && rota.sonKonum) map.setView(rota.sonKonum, 16);
+        if (map && rota.sonKonum) map.setView(rota.sonKonum, 15);
         render();
       });
 
@@ -272,8 +308,7 @@
         const odul = [120, 250, 450, 750, 1200][Math.floor(Math.random() * 5)];
         wheel.style.transform = `rotate(${1080 + Math.floor(Math.random() * 360)}deg)`;
         setTimeout(() => {
-          const nick = (nickInput.value || profil.nick || "Oyuncu").trim() || "Oyuncu";
-          alanlar.push({ nick, m2: odul }); write("yf_dunya_alanlari_v1", alanlar);
+          alanlar.push({ nick: aktifNick(), m2: odul }); write("yf_dunya_alanlari_v1", alanlar);
           seri.carkKullanildi = true; seri.carkTarih = bugun; write("yf_seri_v1", seri);
           document.getElementById("carkSonuc").textContent = `+${odul} m²`;
           donuyor = false; render();
