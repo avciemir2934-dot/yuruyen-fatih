@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Adım AT Fetih</title>
+  <title>YÜRİYEN FATİH</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
     :root {
@@ -196,10 +196,10 @@
   <div class="app">
     <header class="header">
       <div class="brand">
-        <div class="brand-logo">AF</div>
+        <div class="brand-logo">YF</div>
         <div>
-          <h1>Adım AT Fetih</h1>
-          <small id="seriBilgi">YAP! · Seri: 0 gün · Herkese açık harita</small>
+          <h1>YÜRİYEN FATİH</h1>
+          <small id="seriBilgi">Adım AT Fetih YAP · Seri: 0 gün · Herkese açık harita</small>
         </div>
       </div>
       <div class="header-actions">
@@ -225,7 +225,7 @@
         </label>
       </div>
       <div class="chars-grid" id="karakterSecici"></div>
-      <button type="button" class="start-btn" id="baslat">YAP — Oyuna Başla & Konumu Aç</button>
+      <button type="button" class="start-btn" id="baslat">Adım AT Fetih YAP — Oyuna Başla & Konumu Aç</button>
     </section>
 
     <div class="stats-bar">
@@ -335,7 +335,7 @@
       sesBtn.textContent = profil.sesAcik ? "Ses: Açık" : "Ses: Kapalı";
       sesBtn.classList.toggle("active", profil.sesAcik);
       if (seriVeri.gun > 0) {
-        document.getElementById("seriBilgi").textContent = `YAP! · Seri: ${seriVeri.gun} gün · Herkese açık harita`;
+        document.getElementById("seriBilgi").textContent = `Adım AT Fetih YAP · Seri: ${seriVeri.gun} gün · Herkese açık harita`;
       }
 
       function nickKilidiniGuncelle() {
@@ -654,7 +654,7 @@
         harita.on("dragstart zoomstart", () => { if (sonKonum) takipDurumuGuncelle(false); });
         setTimeout(() => harita.invalidateSize(), 150);
         dunyaAlanlariniCiz();
-        durumEl.textContent = "Harita hazır. Karakter seçip YAP'a bas.";
+        durumEl.textContent = "Harita hazır. Karakter seçip Adım AT Fetih YAP'a bas.";
       }
 
       function yurumeEfektiniTetikle() {
@@ -689,7 +689,7 @@
           seriVeri.sonTarih = bugun;
           safeWrite("yf_seri_v1", seriVeri);
         }
-        document.getElementById("seriBilgi").textContent = `YAP! · Seri: ${seriVeri.gun} gün · Herkese açık harita`;
+        document.getElementById("seriBilgi").textContent = `Adım AT Fetih YAP · Seri: ${seriVeri.gun} gün · Herkese açık harita`;
         document.getElementById("oyuncuBilgi").textContent = `${girilen} (${seciliKarakter.ad})`;
         paneliAcKapa(false);
         takipDurumuGuncelle(true);
