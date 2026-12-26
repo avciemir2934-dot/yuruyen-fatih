@@ -301,9 +301,13 @@
       const konumaDonBtn = document.getElementById("konumaDonBtn");
       const sesBtn = document.getElementById("sesBtn");
       const temaBtn = document.getElementById("temaBtn");
+      const haritaDiv = document.getElementById("harita");
       const isgalUyarisi = document.getElementById("isgalUyarisi");
       const isgalMetni = document.getElementById("isgalMetni");
-      const haritaDiv = document.getElementById("harita");
+
+      window.addEventListener("error", function (e) {
+        if (durumEl) durumEl.textContent = "Hata: " + (e.message || "JS hatası");
+      });
 
       const KARAKTERLER = [
         { id: "gs-formali", ad: "GS Formalı Adam", varsayilanRenk: "#d92626", ikinciRenk: "#f5b700" },
@@ -329,20 +333,23 @@
       ];
 
       function safeRead(key, fallback) {
-        try { return JSON.parse(localStorage.getItem(key) || "null") ?? fallback; } catch (_) { return fallback; }
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) return fallback;
+          const parsed = JSON.parse(raw);
+          return parsed ?? fallback;
+        } catch (_) {
+          try { localStorage.removeItem(key); } catch (_) {}
+          return fallback;
+        }
       }
       function safeWrite(key, val) {
         try { localStorage.setItem(key, JSON.stringify(val)); } catch (_) {}
       }
 
       let profil = safeRead("yf_profil_v1", {
-        nick: "",
-        nickDegistirmeHakki: 1,
-        nickKilitli: false,
-        renk: "#d92626",
-        karakterId: "gs-formali",
-        sesAcik: true,
-        tema: "koyu"
+        nick: "", nickDegistirmeHakki: 1, nickKilitli: false,
+        renk: "#d92626", karakterId: "gs-formali", sesAcik: true, tema: "koyu"
       });
       let seciliKarakter = KARAKTERLER.find(k => k.id === profil.karakterId) || KARAKTERLER[0];
       let seriVeri = safeRead("yf_seri_v1", { gun: 0, sonTarih: "" });
@@ -351,11 +358,12 @@
         { id: "bot-1", nick: "KuzeyRüzgarı", renk: "#38bdf8", karakterId: "gezgin", merkez: [41.012, 28.979], yaricap: 95, m2: 4200 },
         { id: "bot-2", nick: "GeceKılıcı", renk: "#f59e0b", karakterId: "samuray", merkez: [41.005, 28.974], yaricap: 80, m2: 3100 }
       ]);
+      if (!Array.isArray(dunyaAlanlari)) dunyaAlanlari = [];
 
       nickInput.value = profil.nick || "";
       renkInput.value = profil.renk || seciliKarakter.varsayilanRenk;
       sesBtn.textContent = profil.sesAcik ? "Ses: Açık" : "Ses: Kapalı";
-      sesBtn.classList.toggle("active", profil.sesAcik);
+      sesBtn.classList.toggle("active", Boolean(profil.sesAcik));
       if (seriVeri.gun > 0) {
         document.getElementById("seriBilgi").textContent = `Adım AT Fetih YAP · Seri: ${seriVeri.gun} gün · Herkese açık harita`;
       }
@@ -376,14 +384,10 @@
         nickInput.focus();
         nickDegistirBtn.style.display = "none";
         safeWrite("yf_profil_v1", profil);
-        bildirimVer("Nick değiştirme hakkın açıldı (son hak).", false);
       });
 
       function bildirimVer(mesaj, isgal = false) {
-        if (isgal) {
-          isgalMetni.textContent = mesaj;
-          isgalUyarisi.classList.add("show");
-        }
+        if (isgal) { isgalMetni.textContent = mesaj; isgalUyarisi.classList.add("show"); }
         if (profil.sesAcik) {
           try {
             const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -393,12 +397,5 @@
             osc.frequency.value = isgal ? 280 : 620;
             gain.gain.value = 0.06;
             osc.connect(gain); gain.connect(ctx.destination);
-            osc.start();
-            osc.stop(ctx.currentTime + (isgal ? 0.28 : 0.14));
-          } catch (_) {}
-          if (navigator.vibrate) navigator.vibrate(isgal ? [120, 60, 120] : 40);
-        }
-      }
-
-      document.getElementById("uyariKapatBtn").addEventListener("click", () => isgalUyarisi.classList.remove("show"));
-      sesBtn.addEventLi
+            osc.start(); osc.stop(ctx.currentTime + (isgal ? 0.28 : 0.14));
+          } catch 
