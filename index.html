@@ -31,7 +31,8 @@
     .sub-stat { font-size:11px; color:var(--muted); }
     .map-shell { position:relative; border-radius:18px; overflow:hidden; border:1px solid var(--border); height:420px; min-height:360px; background:#0b2538; }
     #fallbackCanvas, #leafletMap { position:absolute; inset:0; width:100%; height:100%; display:block; }
-    #fallbackCanvas { z-index:2; pointer-events:none; }
+    #fallbackCanvas { z-index:2; cursor:grab; touch-action:none; }
+    #fallbackCanvas.dragging { cursor:grabbing; }
     #leafletMap { z-index:1; opacity:0; transition:opacity .25s ease; }
     #leafletMap.ready { z-index:3; opacity:1; }
     .hud { position:absolute; inset:0; z-index:1000; pointer-events:none; padding:12px; display:flex; flex-direction:column; justify-content:space-between; }
@@ -50,7 +51,8 @@
     .wheel { position:relative; width:220px; height:220px; border-radius:50%; border:6px solid #f59e0b; display:grid; place-items:center; background:conic-gradient(#10b981 0 72deg,#0284c7 72deg 144deg,#8b5cf6 144deg 216deg,#f59e0b 216deg 288deg,#ef4444 288deg 360deg); transition:transform 2.2s cubic-bezier(.15,.85,.2,1); }
     .wheel-label { position:absolute; left:50%; top:50%; font-size:11px; font-weight:800; color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.9); white-space:nowrap; pointer-events:none; }
     .wheel-core { position:relative; z-index:2; width:88px; height:88px; border-radius:50%; background:var(--bg); border:2px solid rgba(255,255,255,.15); display:grid; place-items:center; font-weight:800; font-size:15px; }
-    .leaflet-marker-icon.yf-pin-wrap { background:transparent !important; border:0 !important; overflow:visible !important; }
+    .leaflet-marker-icon.yf-pin-wrap, .leaflet-marker-icon.yf-poi-wrap { background:transparent !important; border:0 !important; overflow:visible !important; }
+    .poi-chip { display:inline-flex; align-items:center; gap:4px; padding:2px 7px; border-radius:999px; background:rgba(15,23,42,.9); color:#fff; border:1px solid rgba(255,255,255,.22); font-size:11px; font-weight:700; white-space:nowrap; box-shadow:0 3px 10px rgba(0,0,0,.4); }
     .player-pin { position:relative; width:64px; height:74px; border-radius:20px; display:flex; align-items:center; justify-content:center; border:3px solid #fff; box-shadow:0 8px 22px rgba(0,0,0,.62); overflow:visible; }
     .fx-tag { position:absolute; top:-20px; left:50%; transform:translateX(-50%); background:rgba(15,23,42,.95); color:#fff; border:1px solid rgba(255,255,255,.26); border-radius:999px; padding:1px 8px; font-size:11px; font-weight:800; white-space:nowrap; }
     .fx-ring { position:absolute; inset:-10px; border-radius:26px; border:2px solid rgba(56,189,248,.75); animation:yfRadar 1.8s ease-out infinite; pointer-events:none; }
@@ -211,6 +213,14 @@
       ];
       const CARK_ODULLERI = [120, 250, 450, 750, 1200];
       const MERKEZ = [41.0082, 28.9784];
+      const YERLER = [
+        { tip:"camii", ikon:"🕌", ad:"Sultanahmet Camii", cadde:"Divanyolu Cd.", dLat:0.0011, dLng:-0.0014 },
+        { tip:"camii", ikon:"🕌", ad:"Süleymaniye Camii", cadde:"Süleymaniye Cd.", dLat:0.0024, dLng:-0.0022 },
+        { tip:"bakkal", ikon:"🛒", ad:"Mahalle Bakkalı", cadde:"Alemdar Cd.", dLat:-0.0009, dLng:0.0012 },
+        { tip:"bakkal", ikon:"🛒", ad:"Köşe Bakkal", cadde:"Ankara Cd.", dLat:-0.0019, dLng:-0.0008 },
+        { tip:"cadde", ikon:"🛣️", ad:"Atatürk Bulvarı", cadde:"Cadde", dLat:0.0018, dLng:0.0016 },
+        { tip:"cadde", ikon:"🛣️", ad:"Kennedy Cadde", cadde:"Sahil Cd.", dLat:-0.0023, dLng:0.0021 }
+      ];
       const read = (k, f) => { try { return JSON.parse(localStorage.getItem(k) || "null") ?? f; } catch (_) { return f; } };
       const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
       const bugun = new Date().toISOString().slice(0, 10);
@@ -223,7 +233,7 @@
           fb: { govde: "#102a71", serit: "#facc15", baslik: "none", aksesuar: "" },
           bjk: { govde: "#111827", serit: "#ffffff", baslik: "none", aksesuar: "" },
           ts: { govde: "#7f1d1d", serit: "#38bdf8", baslik: "none", aksesuar: "" },
-          fatih: { govde: "#991b1b", serit: "#fbbf24", baslik: "kavuk_fatih", aksesuar: "ferman" },
+          fatih: { govde: "#991b1b", serit: "#fbbf24", baslik: "fes_fsm", aksesuar: "ferman" },
           kanuni: { govde: "#065f46", serit: "#fbbf24", baslik: "kavuk_kanuni", aksesuar: "kilic" },
           yeniceri: { govde: "#dc2626", serit: "#fef3c7", baslik: "bork", aksesuar: "kilic" },
           okcu: { govde: "#0284c7", serit: "#e0f2fe", baslik: "baslik", aksesuar: "yay" },
@@ -246,8 +256,8 @@
                 ? `<rect x="31" y="23" width="5" height="9" rx="1.5" fill="#fef3c7" stroke="#b45309" stroke-width="1"/>`
                 : "";
 
-        const baslikSvg = detay.baslik === "kavuk_fatih"
-          ? `<path d="M11 12 Q20 0 29 12 Z" fill="#ffffff" stroke="#0f172a" stroke-width="1.2"/><path d="M14 11 L20 4 L26 11" fill="none" stroke="#fbbf24" stroke-width="1.8"/><circle cx="20" cy="7" r="1.6" fill="#dc2626"/>`
+        const baslikSvg = detay.baslik === "fes_fsm"
+          ? `<path d="M13 12 L14.5 4.5 H25.5 L27 12 Z" fill="#dc2626" stroke="#0f172a" stroke-width="1.2"/><path d="M25.5 5.5 L30 9.5" stroke="#fbbf24" stroke-width="1.6" stroke-linecap="round"/><path d="M13.5 11.5 H26.5" stroke="#fbbf24" stroke-width="1.6"/>`
           : detay.baslik === "kavuk_kanuni"
             ? `<path d="M12 12 Q20 -2 28 12 Z" fill="#fbbf24" stroke="#0f172a" stroke-width="1.2"/><path d="M13 10 H27" stroke="#065f46" stroke-width="2"/><circle cx="20" cy="5.5" r="1.7" fill="#10b981"/>`
             : detay.baslik === "bork"
@@ -325,7 +335,8 @@
       temaSelect.value = profil.tema || "uydu";
 
       let sonHareketZamani = 0, geciciEfekt = null, geciciEfektTimer = null, zoomSeviye = 1;
-      let map = null, tileLayer = null, polyGroup = null, markerGroup = null, tileLoaded = false, activeTema = "";
+      let panX = 0, panY = 0, dragging = false, dragStartX = 0, dragStartY = 0;
+      let map = null, tileLayer = null, labelLayer = null, polyGroup = null, markerGroup = null, poiGroup = null, tileLoaded = false, activeTema = "";
 
       const aktifNick = () => (nickInput.value || profil.nick || "Oyuncu").trim() || "Oyuncu";
       const formatMesafe = (m) => m >= 1000 ? `${(m / 1000).toFixed(2)} km` : `${Math.round(m)} m`;
@@ -399,16 +410,33 @@
           ctx.fillStyle = t === "uydu" ? "#0b2538" : t === "acik" ? "#dbeafe" : "#162235";
           ctx.fillRect(0, 0, w, h);
 
-          ctx.strokeStyle = t === "acik" ? "rgba(15,23,42,.14)" : "rgba(148,163,184,.2)";
-          ctx.lineWidth = 1;
-          const step = 48 * zoomSeviye;
-          for (let x = 0; x < w; x += Math.max(24, step)) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
-          for (let y = 0; y < h; y += Math.max(24, step)) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+          ctx.strokeStyle = t === "acik" ? "rgba(15,23,42,.16)" : "rgba(148,163,184,.22)";
+          ctx.lineWidth = 1.4;
+          const step = 68 * zoomSeviye;
+          const offX = ((panX % step) + step) % step;
+          const offY = ((panY % step) + step) % step;
+          for (let x = offX; x < w; x += Math.max(28, step)) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+          for (let y = offY; y < h; y += Math.max(28, step)) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+
+          ctx.fillStyle = t === "acik" ? "#334155" : "#cbd5e1";
+          ctx.font = "700 11px system-ui,sans-serif";
+          ctx.textAlign = "left";
+          ctx.fillText("Divanyolu Cd.", offX + 10, offY + 18);
+          ctx.fillText("Atatürk Bulvarı", offX + step * 2 + 10, offY + step + 18);
 
           const nick = aktifNick();
           const benim = alanlar.filter(a => a.nick === nick).reduce((s, a) => s + (a.m2 || 0), 0);
-          const cx = w / 2, cy = h / 2;
+          const cx = w / 2 + panX, cy = h / 2 + panY;
           const r = Math.min(145, (58 + Math.sqrt(Math.max(100, benim)) * 0.55) * zoomSeviye);
+
+          YERLER.forEach((y, i) => {
+            const px = cx + y.dLng * 55000 * zoomSeviye;
+            const py = cy - y.dLat * 55000 * zoomSeviye;
+            ctx.fillStyle = "rgba(15,23,42,.88)";
+            ctx.beginPath(); ctx.roundRect(px - 62, py - 12, 124, 24, 12); ctx.fill();
+            ctx.fillStyle = "#fff"; ctx.font = "700 11px system-ui,sans-serif"; ctx.textAlign = "center";
+            ctx.fillText(`${y.ikon} ${y.ad}`, px, py + 4);
+          });
 
           alanlar.forEach((a, idx) => {
             const renk = a.renk || renkInput.value || "#10b981";
@@ -457,6 +485,17 @@
         } catch (_) {}
       }
 
+      canvas.addEventListener("pointerdown", e => {
+        dragging = true; dragStartX = e.clientX - panX; dragStartY = e.clientY - panY;
+        canvas.classList.add("dragging");
+      });
+      window.addEventListener("pointermove", e => {
+        if (!dragging) return;
+        panX = e.clientX - dragStartX; panY = e.clientY - dragStartY;
+        drawCanvas();
+      });
+      window.addEventListener("pointerup", () => { dragging = false; canvas.classList.remove("dragging"); });
+
       function attachTileEvents(layer, tema, isFallback) {
         layer.on("tileload", () => {
           tileLoaded = true;
@@ -483,12 +522,15 @@
         activeTema = tema;
         try {
           if (tileLayer) map.removeLayer(tileLayer);
+          if (labelLayer) map.removeLayer(labelLayer);
           tileLoaded = false;
           leafletEl.classList.remove("ready");
-          const url = tema === "uydu"
-            ? "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
-            : "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
-          tileLayer = L.tileLayer(url, { maxZoom:19 }).addTo(map);
+          if (tema === "uydu") {
+            tileLayer = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom:19 }).addTo(map);
+            labelLayer = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}", { maxZoom:19, opacity:0.9 }).addTo(map);
+          } else {
+            tileLayer = L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", { maxZoom:19 }).addTo(map);
+          }
           attachTileEvents(tileLayer, tema, false);
           setTimeout(() => { if (!tileLoaded) { leafletEl.classList.remove("ready"); durumBadge.textContent = "Fetih Haritası"; drawCanvas(); } }, 2000);
         } catch (_) {
@@ -504,6 +546,7 @@
         try {
           map = L.map("leafletMap", { zoomControl:false }).setView(rota.sonKonum || MERKEZ, 16);
           polyGroup = L.layerGroup().addTo(map);
+          poiGroup = L.layerGroup().addTo(map);
           markerGroup = L.layerGroup().addTo(map);
           setTileLayer(temaSelect.value, true);
           const shell = document.getElementById("mapShell");
@@ -567,10 +610,19 @@
           document.getElementById("siralama").innerHTML = [...mapSum.entries()].sort((a,b) => b[1]-a[1])
             .map(([k,v],i) => `<div class="item"><span>${i===0?"👑 ":"#"+(i+1)+" "}<strong>${k}</strong></span><span>${Math.round(v).toLocaleString("tr-TR")} m²</span></div>`).join("");
 
-          if (map && polyGroup && markerGroup && window.L && tileLoaded) {
+          if (map && polyGroup && markerGroup && poiGroup && window.L && tileLoaded) {
             polyGroup.clearLayers();
+            poiGroup.clearLayers();
             markerGroup.clearLayers();
             const konum = rota.sonKonum || MERKEZ;
+            YERLER.forEach(y => {
+              const poiIcon = L.divIcon({
+                className: "yf-poi-wrap",
+                html: `<div class="poi-chip">${y.ikon} ${y.ad}</div>`,
+                iconSize: [120, 24], iconAnchor: [60, 12]
+              });
+              L.marker([konum[0] + y.dLat, konum[1] + y.dLng], { icon: poiIcon, interactive: false }).addTo(poiGroup);
+            });
             alanlar.forEach((a, idx) => {
               const merkez = a.merkez || konum;
               const renk = a.renk || renkInput.value || "#10b981";
@@ -587,7 +639,6 @@
               iconSize: [64, 74], iconAnchor: [32, 37]
             });
             L.marker(konum, { icon, zIndexOffset: 600 }).addTo(markerGroup);
-            map.panTo(konum, { animate: false });
           }
           drawCanvas();
         } catch (_) {}
@@ -617,6 +668,7 @@
         alanlar = [];
         seri = { gun:0, sonTarih:"", carkTarih:bugun, carkKullanildi:false };
         sifirlaModal.classList.remove("open");
+        panX = 0; panY = 0;
         if (map && tileLoaded) map.setView(rota.sonKonum, 16);
         render();
       });
@@ -625,6 +677,7 @@
         sonHareketZamani = Date.now();
         tetikleEfekt("walk", 3500);
         if (!navigator.geolocation) {
+          panX = 0; panY = 0;
           if (map && tileLoaded && rota.sonKonum) map.setView(rota.sonKonum, 16);
           return;
         }
@@ -644,10 +697,10 @@
           }
           rota.sonKonum = yeni;
           write("yf_rota_v2", rota);
-          if (map && tileLoaded && odakla) map.setView(yeni, 16);
+          if (odakla) { panX = 0; panY = 0; if (map && tileLoaded) map.setView(yeni, 16); }
           render();
         }, () => {
-          if (map && tileLoaded && odakla && rota.sonKonum) map.setView(rota.sonKonum, 16);
+          if (odakla) { panX = 0; panY = 0; if (map && tileLoaded && rota.sonKonum) map.setView(rota.sonKonum, 16); }
         }, { enableHighAccuracy: true, timeout: 8000 });
       }
 
@@ -665,6 +718,7 @@
       });
 
       document.getElementById("konumBtn").addEventListener("click", () => {
+        panX = 0; panY = 0;
         if (map && tileLoaded && rota.sonKonum) map.setView(rota.sonKonum, 16);
         gercekKonumuAl(true);
       });
