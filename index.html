@@ -21,7 +21,7 @@
     .danger-solid { background:#dc2626; color:#fff; border:0; padding:12px 16px; width:100%; }
     .primary { background:linear-gradient(135deg,#10b981,#059669); color:#fff; border:0; padding:12px 16px; width:100%; }
     input[type="text"] { flex:1; min-width:170px; background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:12px; padding:10px 12px; }
-    .chars { display:grid; grid-template-columns:repeat(auto-fill,minmax(165px,1fr)); gap:8px; }
+    .chars { display:grid; grid-template-columns:repeat(auto-fill,minmax(165px,1fr)); gap:8px; max-height:310px; overflow-y:auto; padding-right:2px; }
     .char { display:flex; gap:10px; align-items:center; text-align:left; }
     .char.active { border-color:var(--accent); background:rgba(16,185,129,.16); }
     .avatar { width:40px; height:46px; border-radius:11px; display:flex; align-items:center; justify-content:center; flex-shrink:0; overflow:hidden; }
@@ -196,11 +196,18 @@
         { id:"gs", ad:"GS Formalı Adam", renk:"#d92626" },
         { id:"fb", ad:"FB Formalı Adam", renk:"#102a71" },
         { id:"bjk", ad:"BJK Formalı Adam", renk:"#111111" },
-        { id:"gezgin", ad:"Gezgin", renk:"#10b981" },
+        { id:"ts", ad:"TS Formalı Adam", renk:"#7f1d1d" },
+        { id:"fatih", ad:"Fatih Sultan Mehmet", renk:"#b91c1c" },
+        { id:"kanuni", ad:"Kanuni Sultan Süleyman", renk:"#047857" },
+        { id:"yeniceri", ad:"Yeniçeri", renk:"#dc2626" },
+        { id:"okcu", ad:"Akıncı", renk:"#0284c7" },
         { id:"sovalye", ad:"Şövalye", renk:"#64748b" },
         { id:"ninja", ad:"Ninja", renk:"#334155" },
-        { id:"sultan", ad:"Fatih", renk:"#d97706" },
-        { id:"okcu", ad:"Akıncı", renk:"#0284c7" }
+        { id:"gezgin", ad:"Gezgin", renk:"#10b981" },
+        { id:"viking", ad:"Viking", renk:"#92400e" },
+        { id:"samuray", ad:"Samuray", renk:"#991b1b" },
+        { id:"astronot", ad:"Astronot", renk:"#2563eb" },
+        { id:"siber", ad:"Siber Koşucu", renk:"#7c3aed" }
       ];
       const CARK_ODULLERI = [120, 250, 450, 750, 1200];
       const MERKEZ = [41.0082, 28.9784];
@@ -215,30 +222,53 @@
           gs: { govde: "#d92626", serit: "#facc15", baslik: "none", aksesuar: "" },
           fb: { govde: "#102a71", serit: "#facc15", baslik: "none", aksesuar: "" },
           bjk: { govde: "#111827", serit: "#ffffff", baslik: "none", aksesuar: "" },
-          gezgin: { govde: "#10b981", serit: "#fef3c7", baslik: "sapka", aksesuar: "" },
+          ts: { govde: "#7f1d1d", serit: "#38bdf8", baslik: "none", aksesuar: "" },
+          fatih: { govde: "#991b1b", serit: "#fbbf24", baslik: "kavuk_fatih", aksesuar: "ferman" },
+          kanuni: { govde: "#065f46", serit: "#fbbf24", baslik: "kavuk_kanuni", aksesuar: "kilic" },
+          yeniceri: { govde: "#dc2626", serit: "#fef3c7", baslik: "bork", aksesuar: "kilic" },
+          okcu: { govde: "#0284c7", serit: "#e0f2fe", baslik: "baslik", aksesuar: "yay" },
           sovalye: { govde: "#64748b", serit: "#cbd5e1", baslik: "kask", aksesuar: "kalkan" },
-          ninja: { govde: "#1e293b", serit: "#ef4444", baslik: "maske", aksesuar: "" },
-          sultan: { govde: "#7c2d12", serit: "#fbbf24", baslik: "kavuk", aksesuar: "" },
-          okcu: { govde: "#0284c7", serit: "#e0f2fe", baslik: "baslik", aksesuar: "yay" }
+          ninja: { govde: "#1e293b", serit: "#ef4444", baslik: "maske", aksesuar: "kilic" },
+          gezgin: { govde: "#10b981", serit: "#fef3c7", baslik: "sapka", aksesuar: "" },
+          viking: { govde: "#78350f", serit: "#fde68a", baslik: "boynuz", aksesuar: "kalkan" },
+          samuray: { govde: "#991b1b", serit: "#111827", baslik: "kabuto", aksesuar: "kilic" },
+          astronot: { govde: "#e2e8f0", serit: "#3b82f6", baslik: "vizor", aksesuar: "" },
+          siber: { govde: "#4c1d95", serit: "#22d3ee", baslik: "siber_vizor", aksesuar: "" }
         }[id] || { govde: anaRenk || "#d92626", serit: "#fde68a", baslik: "none", aksesuar: "" };
 
         const aksesuarSvg = detay.aksesuar === "kalkan"
           ? `<path d="M31 24 L37 26 L36 33 L31 36 L27 33 L26 26 Z" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.2"/>`
           : detay.aksesuar === "yay"
             ? `<path d="M33 20 Q39 28 33 36" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round"/>`
-            : "";
+            : detay.aksesuar === "kilic"
+              ? `<path d="M33 18 L37 33" stroke="#e2e8f0" stroke-width="2.2" stroke-linecap="round"/><path d="M31 22 L36 21" stroke="#fbbf24" stroke-width="2" stroke-linecap="round"/>`
+              : detay.aksesuar === "ferman"
+                ? `<rect x="31" y="23" width="5" height="9" rx="1.5" fill="#fef3c7" stroke="#b45309" stroke-width="1"/>`
+                : "";
 
-        const baslikSvg = detay.baslik === "kavuk"
-          ? `<path d="M13 13 Q20 2 27 13 Z" fill="#fbbf24" stroke="#0f172a" stroke-width="1.2"/>`
-          : detay.baslik === "kask"
-            ? `<path d="M13 13 A7 7 0 0 1 27 13 Z" fill="#94a3b8" stroke="#0f172a" stroke-width="1.2"/>`
-            : detay.baslik === "sapka"
-              ? `<rect x="11" y="10" width="18" height="3" rx="1.5" fill="#d97706"/><path d="M14 10 L26 10 L24 6 L16 6 Z" fill="#b45309"/>`
-              : detay.baslik === "maske"
-                ? `<rect x="14" y="12" width="12" height="4" rx="1.5" fill="#0f172a"/>`
-                : detay.baslik === "baslik"
-                  ? `<path d="M14 12 L20 6 L26 12 Z" fill="#0369a1"/>`
-                  : "";
+        const baslikSvg = detay.baslik === "kavuk_fatih"
+          ? `<path d="M11 12 Q20 0 29 12 Z" fill="#ffffff" stroke="#0f172a" stroke-width="1.2"/><path d="M14 11 L20 4 L26 11" fill="none" stroke="#fbbf24" stroke-width="1.8"/><circle cx="20" cy="7" r="1.6" fill="#dc2626"/>`
+          : detay.baslik === "kavuk_kanuni"
+            ? `<path d="M12 12 Q20 -2 28 12 Z" fill="#fbbf24" stroke="#0f172a" stroke-width="1.2"/><path d="M13 10 H27" stroke="#065f46" stroke-width="2"/><circle cx="20" cy="5.5" r="1.7" fill="#10b981"/>`
+            : detay.baslik === "bork"
+              ? `<path d="M14 12 L15 5 L25 5 L26 12 Z" fill="#f8fafc" stroke="#0f172a" stroke-width="1.1"/><rect x="14" y="10" width="12" height="2.4" fill="#fbbf24"/>`
+              : detay.baslik === "kask"
+                ? `<path d="M13 13 A7 7 0 0 1 27 13 Z" fill="#94a3b8" stroke="#0f172a" stroke-width="1.2"/>`
+                : detay.baslik === "sapka"
+                  ? `<rect x="11" y="10" width="18" height="3" rx="1.5" fill="#d97706"/><path d="M14 10 L26 10 L24 6 L16 6 Z" fill="#b45309"/>`
+                  : detay.baslik === "maske"
+                    ? `<rect x="14" y="12" width="12" height="4" rx="1.5" fill="#0f172a"/>`
+                    : detay.baslik === "baslik"
+                      ? `<path d="M14 12 L20 6 L26 12 Z" fill="#0369a1"/>`
+                      : detay.baslik === "boynuz"
+                        ? `<path d="M13 11 A7 7 0 0 1 27 11 Z" fill="#94a3b8"/><path d="M13 10 L9 5 M27 10 L31 5" stroke="#fef3c7" stroke-width="2" stroke-linecap="round"/>`
+                        : detay.baslik === "kabuto"
+                          ? `<path d="M12 12 Q20 4 28 12 Z" fill="#111827"/><path d="M16 7 L20 3 L24 7" stroke="#fbbf24" stroke-width="1.6" fill="none"/>`
+                          : detay.baslik === "vizor"
+                            ? `<circle cx="20" cy="13" r="7.5" fill="none" stroke="#94a3b8" stroke-width="1.5"/><rect x="15" y="10" width="10" height="5" rx="2" fill="#38bdf8"/>`
+                            : detay.baslik === "siber_vizor"
+                              ? `<rect x="13" y="10.5" width="14" height="4" rx="2" fill="#22d3ee"/>`
+                              : "";
 
         return `<svg class="yf-char-svg" width="${w}" height="${h}" viewBox="0 0 40 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <ellipse cx="20" cy="45" rx="9" ry="2.4" fill="rgba(0,0,0,.35)"/>
@@ -274,7 +304,7 @@
         </svg>`;
       }
 
-      let profil = read("yf_profil_v1", { nick:"", renk:"#d92626", karakterId:"gs", sesAcik:true, tema:"uydu" });
+      let profil = read("yf_profil_v1", { nick:"", renk:"#d92626", karakterId:"fatih", sesAcik:true, tema:"uydu" });
       let rota = read("yf_rota_v2", { coords:[], mesafe:0, bugunTarih:bugun, bugunMesafe:0, sonKonum:MERKEZ });
       if (rota.bugunTarih !== bugun) { rota.bugunTarih = bugun; rota.bugunMesafe = 0; write("yf_rota_v2", rota); }
       let alanlar = read("yf_dunya_alanlari_v1", []);
