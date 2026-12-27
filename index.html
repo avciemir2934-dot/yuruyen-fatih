@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>YÜRİYEN FATİH</title>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
   <style>
     :root { --bg:#0f172a; --surface:#1e293b; --soft:#273549; --border:rgba(148,163,184,.22); --text:#f8fafc; --muted:#94a3b8; --accent:#10b981; }
     body.acik-tema { --bg:#f1f5f9; --surface:#fff; --soft:#e2e8f0; --border:rgba(15,23,42,.14); --text:#0f172a; --muted:#475569; }
@@ -16,12 +16,12 @@
     .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:space-between; }
     .brand { display:flex; gap:12px; align-items:center; }
     .logo { width:44px; height:44px; border-radius:14px; background:linear-gradient(135deg,#064e3b,#0284c7); border:1px solid rgba(245,158,11,.55); display:grid; place-items:center; }
-    button, select { background:var(--soft); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:8px 12px; font-weight:700; cursor:pointer; }
+    button, select { background:var(--soft); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:8px 12px; font-weight:700; cursor:pointer; touch-action:manipulation; }
     .danger { background:rgba(239,68,68,.18); border-color:rgba(239,68,68,.5); color:#fecaca; }
     .danger-solid { background:#dc2626; color:#fff; border:0; padding:12px 16px; width:100%; }
     .primary { background:linear-gradient(135deg,#10b981,#059669); color:#fff; border:0; padding:12px 16px; width:100%; }
     input[type="text"] { flex:1; min-width:170px; background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:12px; padding:10px 12px; }
-    .chars { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:8px; }
+    .chars { display:grid; grid-template-columns:repeat(auto-fill,minmax(155px,1fr)); gap:8px; }
     .char { display:flex; gap:8px; align-items:center; text-align:left; }
     .char.active { border-color:var(--accent); background:rgba(16,185,129,.16); }
     .avatar { width:30px; height:30px; border-radius:9px; display:grid; place-items:center; font-size:15px; flex-shrink:0; }
@@ -29,8 +29,8 @@
     @media (min-width:640px) { .stats { grid-template-columns:repeat(4,1fr); } }
     .map-shell { position:relative; border-radius:18px; overflow:hidden; border:1px solid var(--border); height:370px; background:var(--soft); }
     #leafletMap, #fallbackCanvas { position:absolute; inset:0; width:100%; height:100%; }
-    #fallbackCanvas { display:block; z-index:2; }
     #leafletMap { z-index:1; }
+    #fallbackCanvas { z-index:2; pointer-events:none; }
     .hud { position:relative; z-index:500; pointer-events:none; height:100%; padding:12px; display:flex; flex-direction:column; justify-content:space-between; }
     .hud-top { display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; }
     .badge { background:rgba(15,23,42,.88); color:#fff; border:1px solid rgba(255,255,255,.16); padding:6px 12px; border-radius:999px; font-size:12px; font-weight:700; }
@@ -38,14 +38,14 @@
     .grid2 { display:grid; gap:12px; }
     @media (min-width:720px) { .grid2 { grid-template-columns:1fr 1fr; } }
     .item { display:flex; justify-content:space-between; align-items:center; background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:9px 12px; font-size:14px; }
-    .modal { position:fixed; inset:0; background:rgba(2,6,23,.8); display:none; place-items:center; padding:16px; z-index:999; }
+    .modal { position:fixed; inset:0; background:rgba(2,6,23,.82); display:none; place-items:center; padding:16px; z-index:999; }
     .modal.open { display:grid; }
     .box { background:var(--surface); border:1px solid var(--border); border-radius:20px; padding:20px; width:100%; max-width:360px; text-align:center; display:grid; gap:12px; }
     .wheel-wrap { position:relative; width:220px; height:220px; margin:0 auto; }
-    .wheel-pointer { position:absolute; top:-8px; left:50%; transform:translateX(-50%); width:0; height:0; border-left:10px solid transparent; border-right:10px solid transparent; border-top:16px solid #fff; z-index:5; filter:drop-shadow(0 2px 4px rgba(0,0,0,.6)); }
+    .wheel-pointer { position:absolute; top:-8px; left:50%; transform:translateX(-50%); width:0; height:0; border-left:10px solid transparent; border-right:10px solid transparent; border-top:16px solid #fff; z-index:5; }
     .wheel { position:relative; width:220px; height:220px; border-radius:50%; border:6px solid #f59e0b; display:grid; place-items:center; background:conic-gradient(#10b981 0 72deg,#0284c7 72deg 144deg,#8b5cf6 144deg 216deg,#f59e0b 216deg 288deg,#ef4444 288deg 360deg); transition:transform 2.2s cubic-bezier(.15,.85,.2,1); }
-    .wheel-label { position:absolute; left:50%; top:50%; font-size:11px; font-weight:800; color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.85); white-space:nowrap; pointer-events:none; }
-    .wheel-core { position:relative; z-index:2; width:90px; height:90px; border-radius:50%; background:var(--bg); border:2px solid rgba(255,255,255,.15); display:grid; place-items:center; font-weight:800; font-size:15px; }
+    .wheel-label { position:absolute; left:50%; top:50%; font-size:11px; font-weight:800; color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.9); white-space:nowrap; pointer-events:none; }
+    .wheel-core { position:relative; z-index:2; width:88px; height:88px; border-radius:50%; background:var(--bg); border:2px solid rgba(255,255,255,.15); display:grid; place-items:center; font-weight:800; font-size:15px; }
     .player-pin { width:40px; height:40px; border-radius:50%; display:grid; place-items:center; font-size:20px; border:3px solid #fff; box-shadow:0 6px 18px rgba(0,0,0,.45); }
     .gizli { display:none; }
   </style>
@@ -66,9 +66,9 @@
         <div class="row">
           <button type="button" id="sesBtn">Ses: Açık</button>
           <select id="temaSelect" aria-label="Tema">
+            <option value="uydu">Tema: Uydu (Güncel)</option>
             <option value="koyu">Tema: Koyu</option>
             <option value="acik">Tema: Açık</option>
-            <option value="uydu">Tema: Uydu</option>
           </select>
           <button type="button" id="ayarBtn">Karakter / Ayar</button>
           <button type="button" class="danger" id="sifirlaBtn">Tümünü Sıfırla</button>
@@ -97,8 +97,8 @@
       <canvas id="fallbackCanvas" width="960" height="370"></canvas>
       <div class="hud">
         <div class="hud-top">
-          <span class="badge" id="durumBadge">Çevrimdışı Fetih Haritası Aktif</span>
-          <span class="badge" id="katmanBadge">Katman: Koyu</span>
+          <span class="badge" id="durumBadge">Harita yükleniyor...</span>
+          <span class="badge" id="katmanBadge">Katman: Uydu (Güncel)</span>
         </div>
         <div class="fabs">
           <button type="button" id="carkAcBtn">🎡 Çarkı Çevir</button>
@@ -113,7 +113,6 @@
     </div>
   </div>
 
-  <!-- Çark Modal -->
   <div class="modal" id="carkModal">
     <div class="box">
       <strong>Checkpoint Fetih Çarkı</strong>
@@ -128,21 +127,20 @@
     </div>
   </div>
 
-  <!-- Sıfırlama Onay Modal -->
   <div class="modal" id="sifirlaModal">
     <div class="box">
       <strong style="font-size:18px;color:#fca5a5;">⚠️ Tüm Topraklarınız Sıfırlanacak</strong>
       <p style="margin:0;font-size:14px;color:var(--muted);line-height:1.5;">
-        Fethettiğiniz tüm bölgeler, yürüme mesafeniz ve günlük seriniz kalıcı olarak silinecek. Devam etmek istiyor musunuz?
+        Fethettiğiniz tüm bölgeler, yürüme mesafeniz ve günlük seriniz kalıcı olarak silinecek. Onaylıyor musunuz?
       </p>
       <button type="button" class="danger-solid" id="sifirlaOnayBtn">Evet, Tümünü Sıfırla</button>
       <button type="button" id="sifirlaVazgecBtn">Vazgeç</button>
     </div>
   </div>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    (function () {
+    window.addEventListener("DOMContentLoaded", function () {
       const KARAKTERLER = [
         { id:"gs", ad:"GS Formalı Adam", ikon:"🔴", renk:"#d92626" },
         { id:"fb", ad:"FB Formalı Adam", ikon:"🔵", renk:"#102a71" },
@@ -159,7 +157,7 @@
       const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
       const bugun = new Date().toISOString().slice(0, 10);
 
-      let profil = read("yf_profil_v1", { nick:"", renk:"#d92626", karakterId:"gs", sesAcik:true, tema:"koyu" });
+      let profil = read("yf_profil_v1", { nick:"", renk:"#d92626", karakterId:"gs", sesAcik:true, tema:"uydu" });
       let rota = read("yf_rota_v2", { coords:[], mesafe:0, sonKonum:MERKEZ });
       let alanlar = read("yf_dunya_alanlari_v1", []);
       if (!Array.isArray(alanlar)) alanlar = [];
@@ -174,7 +172,7 @@
       const durumBadge = document.getElementById("durumBadge");
       nickInput.value = profil.nick || "";
       renkInput.value = profil.renk || secili.renk;
-      temaSelect.value = profil.tema || "koyu";
+      temaSelect.value = profil.tema || "uydu";
 
       const aktifNick = () => (nickInput.value || profil.nick || "Oyuncu").trim() || "Oyuncu";
 
@@ -186,23 +184,17 @@
         return 2 * R * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
       }
 
-      // 12 köşeli, gerçek m² alanıyla ölçekli organik fetih bölgesi
       function fetihBolgesiOlustur(merkez, m2, seed) {
-        const esdegerYaricapMetre = Math.max(45, Math.sqrt(Math.max(120, m2) / Math.PI) * 1.45);
-        const latDeg = esdegerYaricapMetre / 111320;
-        const lngDeg = esdegerYaricapMetre / (111320 * Math.cos(merkez[0] * Math.PI / 180));
-        const n = 12;
-        return Array.from({ length: n }, (_, i) => {
-          const aci = (i / n) * Math.PI * 2;
+        const rMetre = Math.max(45, Math.sqrt(Math.max(120, m2) / Math.PI) * 1.45);
+        const latDeg = rMetre / 111320;
+        const lngDeg = rMetre / (111320 * Math.cos(merkez[0] * Math.PI / 180));
+        return Array.from({ length: 12 }, (_, i) => {
+          const aci = (i / 12) * Math.PI * 2;
           const girinti = 0.78 + 0.28 * Math.sin(aci * 3 + seed) + 0.14 * Math.cos(aci * 2 - seed * 1.7);
-          return [
-            merkez[0] + Math.sin(aci) * latDeg * girinti,
-            merkez[1] + Math.cos(aci) * lngDeg * girinti
-          ];
+          return [merkez[0] + Math.sin(aci) * latDeg * girinti, merkez[1] + Math.cos(aci) * lngDeg * girinti];
         });
       }
 
-      // Çark dilimlerinin üzerine m² yazılarını yerleştir
       const wheelEl = document.getElementById("carkWheel");
       CARK_ODULLERI.forEach((deger, i) => {
         const ortaAci = i * 72 + 36;
@@ -213,21 +205,48 @@
         wheelEl.appendChild(lbl);
       });
 
-      let map, tileLayer, playerMarker, polyGroup, tileOk = false;
+      const charsEl = document.getElementById("chars");
+      charsEl.innerHTML = KARAKTERLER.map(k =>
+        `<button type="button" class="char ${k.id === secili.id ? "active" : ""}" data-id="${k.id}"><span class="avatar" style="background:${k.renk}22;border:1px solid ${k.renk}">${k.ikon}</span><span>${k.ad}</span></button>`
+      ).join("");
+      charsEl.querySelectorAll(".char").forEach(btn => btn.addEventListener("click", () => {
+        secili = KARAKTERLER.find(k => k.id === btn.dataset.id) || KARAKTERLER[0];
+        profil.karakterId = secili.id; profil.renk = secili.renk; renkInput.value = secili.renk;
+        write("yf_profil_v1", profil);
+        charsEl.querySelectorAll(".char").forEach(b => b.classList.toggle("active", b === btn));
+        render();
+      }));
+
+      let map = null, tileLayer = null, polyGroup = null, playerMarker = null, tileLoaded = false, uyduYedekKullanildi = false;
+
       function setTileLayer(tema) {
-        if (!map) return;
+        if (!map || !window.L) return;
         try {
           if (tileLayer) map.removeLayer(tileLayer);
+          tileLoaded = false;
+          uyduYedekKullanildi = false;
           const url = tema === "uydu"
-            ? "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+            ? "https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}"
             : "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
-          tileOk = false;
-          tileLayer = L.tileLayer(url, { maxZoom:19 }).addTo(map);
+          tileLayer = L.tileLayer(url, { maxZoom:20 }).addTo(map);
           tileLayer.on("tileload", () => {
-            if (!tileOk) { tileOk = true; canvas.style.display = "none"; durumBadge.textContent = "Canlı Fetih Haritası Aktif"; }
+            if (!tileLoaded) {
+              tileLoaded = true;
+              canvas.style.display = "none";
+              durumBadge.textContent = tema === "uydu" ? "Güncel Uydu Haritası Aktif" : "Canlı Fetih Haritası Aktif";
+            }
           });
           tileLayer.on("tileerror", () => {
-            if (!tileOk) { canvas.style.display = "block"; durumBadge.textContent = "Çevrimdışı Fetih Haritası Aktif"; }
+            if (tema === "uydu" && !uyduYedekKullanildi) {
+              uyduYedekKullanildi = true;
+              map.removeLayer(tileLayer);
+              tileLayer = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom:19 }).addTo(map);
+              tileLayer.on("tileload", () => { tileLoaded = true; canvas.style.display = "none"; durumBadge.textContent = "Uydu Haritası Aktif"; });
+              tileLayer.on("tileerror", () => { if (!tileLoaded) { canvas.style.display = "block"; durumBadge.textContent = "Çevrimdışı Fetih Haritası Aktif"; } });
+            } else if (!tileLoaded) {
+              canvas.style.display = "block";
+              durumBadge.textContent = "Çevrimdışı Fetih Haritası Aktif";
+            }
           });
         } catch (_) {
           canvas.style.display = "block";
@@ -243,7 +262,6 @@
           map = L.map("leafletMap", { zoomControl:false }).setView(rota.sonKonum || MERKEZ, 16);
           polyGroup = L.layerGroup().addTo(map);
           setTileLayer(temaSelect.value);
-          setTimeout(() => { if (!tileOk) { canvas.style.display = "block"; durumBadge.textContent = "Çevrimdışı Fetih Haritası Aktif"; } }, 2500);
         } catch (_) {
           canvas.style.display = "block";
         }
@@ -280,23 +298,11 @@
         const t = temaSelect.value;
         document.body.classList.toggle("acik-tema", t === "acik");
         document.body.classList.toggle("uydu-tema", t === "uydu");
-        document.getElementById("katmanBadge").textContent = `Katman: ${t === "uydu" ? "Uydu" : t === "acik" ? "Açık" : "Koyu"}`;
+        document.getElementById("katmanBadge").textContent = `Katman: ${t === "uydu" ? "Uydu (Güncel)" : t === "acik" ? "Açık" : "Koyu"}`;
         document.getElementById("sesBtn").textContent = profil.sesAcik ? "Ses: Açık" : "Ses: Kapalı";
         setTileLayer(t);
         drawCanvas();
       }
-
-      const charsEl = document.getElementById("chars");
-      charsEl.innerHTML = KARAKTERLER.map(k =>
-        `<button type="button" class="char ${k.id === secili.id ? "active" : ""}" data-id="${k.id}"><span class="avatar" style="background:${k.renk}22;border:1px solid ${k.renk}">${k.ikon}</span><span>${k.ad}</span></button>`
-      ).join("");
-      charsEl.querySelectorAll(".char").forEach(btn => btn.addEventListener("click", () => {
-        secili = KARAKTERLER.find(k => k.id === btn.dataset.id) || KARAKTERLER[0];
-        profil.karakterId = secili.id; profil.renk = secili.renk; renkInput.value = secili.renk;
-        write("yf_profil_v1", profil);
-        charsEl.querySelectorAll(".char").forEach(b => b.classList.toggle("active", b === btn));
-        render();
-      }));
 
       function render() {
         try {
@@ -321,21 +327,9 @@
           document.getElementById("siralama").innerHTML = [...mapSum.entries()].sort((a,b) => b[1]-a[1])
             .map(([k,v],i) => `<div class="item"><span>${i===0?"👑 ":"#"+(i+1)+" "}<strong>${k}</strong></span><span>${Math.round(v).toLocaleString("tr-TR")} m²</span></div>`).join("");
 
-          if (map && polyGroup) {
+          if (map && polyGroup && window.L) {
             polyGroup.clearLayers();
             const konum = rota.sonKonum || MERKEZ;
             alanlar.forEach((a, idx) => {
               const merkez = a.merkez || konum;
-              const renk = a.renk || renkInput.value || "#10b981";
-              L.polygon(fetihBolgesiOlustur(merkez, a.m2 || 250, idx + 1), {
-                color: renk,
-                fillColor: renk,
-                fillOpacity: 0.28,
-                weight: 3,
-                smoothFactor: 1.5
-              }).addTo(polyGroup);
-            });
-            if (rota.coords && rota.coords.length > 1) {
-              L.polyline(rota.coords, { color: renkInput.value || "#f59e0b", weight: 3, dashArray: "6,6" }).addTo(polyGroup);
-            }
-        
+              const renk = a.renk || renkInput.value || 
