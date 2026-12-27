@@ -18,6 +18,7 @@
     .logo { width:44px; height:44px; border-radius:14px; background:linear-gradient(135deg,#064e3b,#0284c7); border:1px solid rgba(245,158,11,.55); display:grid; place-items:center; }
     button, select { background:var(--soft); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:8px 12px; font-weight:700; cursor:pointer; }
     .danger { background:rgba(239,68,68,.18); border-color:rgba(239,68,68,.5); color:#fecaca; }
+    .danger-solid { background:#dc2626; color:#fff; border:0; padding:12px 16px; width:100%; }
     .primary { background:linear-gradient(135deg,#10b981,#059669); color:#fff; border:0; padding:12px 16px; width:100%; }
     input[type="text"] { flex:1; min-width:170px; background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:12px; padding:10px 12px; }
     .chars { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:8px; }
@@ -26,7 +27,7 @@
     .avatar { width:30px; height:30px; border-radius:9px; display:grid; place-items:center; font-size:15px; flex-shrink:0; }
     .stats { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
     @media (min-width:640px) { .stats { grid-template-columns:repeat(4,1fr); } }
-    .map-shell { position:relative; border-radius:18px; overflow:hidden; border:1px solid var(--border); height:360px; background:var(--soft); }
+    .map-shell { position:relative; border-radius:18px; overflow:hidden; border:1px solid var(--border); height:370px; background:var(--soft); }
     #leafletMap, #fallbackCanvas { position:absolute; inset:0; width:100%; height:100%; }
     #fallbackCanvas { display:block; z-index:2; }
     #leafletMap { z-index:1; }
@@ -37,11 +38,14 @@
     .grid2 { display:grid; gap:12px; }
     @media (min-width:720px) { .grid2 { grid-template-columns:1fr 1fr; } }
     .item { display:flex; justify-content:space-between; align-items:center; background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:9px 12px; font-size:14px; }
-    .modal { position:fixed; inset:0; background:rgba(2,6,23,.78); display:none; place-items:center; padding:16px; z-index:999; }
+    .modal { position:fixed; inset:0; background:rgba(2,6,23,.8); display:none; place-items:center; padding:16px; z-index:999; }
     .modal.open { display:grid; }
-    .box { background:var(--surface); border:1px solid var(--border); border-radius:20px; padding:20px; width:100%; max-width:350px; text-align:center; display:grid; gap:12px; }
-    .wheel { width:164px; height:164px; margin:0 auto; border-radius:50%; border:6px solid #f59e0b; display:grid; place-items:center; background:conic-gradient(#10b981 0 120deg,#0284c7 120deg 220deg,#8b5cf6 220deg 300deg,#f59e0b 300deg 345deg,#ef4444 345deg 360deg); transition:transform 2s cubic-bezier(.15,.85,.2,1); }
-    .wheel-core { width:98px; height:98px; border-radius:50%; background:var(--bg); display:grid; place-items:center; font-weight:800; }
+    .box { background:var(--surface); border:1px solid var(--border); border-radius:20px; padding:20px; width:100%; max-width:360px; text-align:center; display:grid; gap:12px; }
+    .wheel-wrap { position:relative; width:220px; height:220px; margin:0 auto; }
+    .wheel-pointer { position:absolute; top:-8px; left:50%; transform:translateX(-50%); width:0; height:0; border-left:10px solid transparent; border-right:10px solid transparent; border-top:16px solid #fff; z-index:5; filter:drop-shadow(0 2px 4px rgba(0,0,0,.6)); }
+    .wheel { position:relative; width:220px; height:220px; border-radius:50%; border:6px solid #f59e0b; display:grid; place-items:center; background:conic-gradient(#10b981 0 72deg,#0284c7 72deg 144deg,#8b5cf6 144deg 216deg,#f59e0b 216deg 288deg,#ef4444 288deg 360deg); transition:transform 2.2s cubic-bezier(.15,.85,.2,1); }
+    .wheel-label { position:absolute; left:50%; top:50%; font-size:11px; font-weight:800; color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.85); white-space:nowrap; pointer-events:none; }
+    .wheel-core { position:relative; z-index:2; width:90px; height:90px; border-radius:50%; background:var(--bg); border:2px solid rgba(255,255,255,.15); display:grid; place-items:center; font-weight:800; font-size:15px; }
     .player-pin { width:40px; height:40px; border-radius:50%; display:grid; place-items:center; font-size:20px; border:3px solid #fff; box-shadow:0 6px 18px rgba(0,0,0,.45); }
     .gizli { display:none; }
   </style>
@@ -90,7 +94,7 @@
 
     <div class="map-shell">
       <div id="leafletMap"></div>
-      <canvas id="fallbackCanvas" width="960" height="360"></canvas>
+      <canvas id="fallbackCanvas" width="960" height="370"></canvas>
       <div class="hud">
         <div class="hud-top">
           <span class="badge" id="durumBadge">Çevrimdışı Fetih Haritası Aktif</span>
@@ -109,12 +113,30 @@
     </div>
   </div>
 
+  <!-- Çark Modal -->
   <div class="modal" id="carkModal">
     <div class="box">
       <strong>Checkpoint Fetih Çarkı</strong>
-      <div class="wheel" id="carkWheel"><div class="wheel-core" id="carkSonuc">Hazır</div></div>
+      <div class="wheel-wrap">
+        <div class="wheel-pointer"></div>
+        <div class="wheel" id="carkWheel">
+          <div class="wheel-core" id="carkSonuc">Hazır</div>
+        </div>
+      </div>
       <button type="button" class="primary" id="carkCevirBtn">Çarkı Çevir</button>
       <button type="button" id="carkKapatBtn">Kapat</button>
+    </div>
+  </div>
+
+  <!-- Sıfırlama Onay Modal -->
+  <div class="modal" id="sifirlaModal">
+    <div class="box">
+      <strong style="font-size:18px;color:#fca5a5;">⚠️ Tüm Topraklarınız Sıfırlanacak</strong>
+      <p style="margin:0;font-size:14px;color:var(--muted);line-height:1.5;">
+        Fethettiğiniz tüm bölgeler, yürüme mesafeniz ve günlük seriniz kalıcı olarak silinecek. Devam etmek istiyor musunuz?
+      </p>
+      <button type="button" class="danger-solid" id="sifirlaOnayBtn">Evet, Tümünü Sıfırla</button>
+      <button type="button" id="sifirlaVazgecBtn">Vazgeç</button>
     </div>
   </div>
 
@@ -131,6 +153,7 @@
         { id:"sultan", ad:"Fatih", ikon:"👑", renk:"#d97706" },
         { id:"okcu", ad:"Akıncı", ikon:"🏹", renk:"#0284c7" }
       ];
+      const CARK_ODULLERI = [120, 250, 450, 750, 1200];
       const MERKEZ = [41.0082, 28.9784];
       const read = (k, f) => { try { return JSON.parse(localStorage.getItem(k) || "null") ?? f; } catch (_) { return f; } };
       const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
@@ -155,22 +178,40 @@
 
       const aktifNick = () => (nickInput.value || profil.nick || "Oyuncu").trim() || "Oyuncu";
 
-      function noktaEkle(merkez, sayac) {
-        const aci = (sayac * 0.85) % (Math.PI * 2);
-        return [
-          merkez[0] + (0.00055 + (sayac % 4) * 0.00018) * Math.sin(aci),
-          merkez[1] + (0.00075 + (sayac % 3) * 0.00022) * Math.cos(aci)
-        ];
+      function haversineMetre(a, b) {
+        const R = 6371000;
+        const dLat = (b[0] - a[0]) * Math.PI / 180;
+        const dLon = (b[1] - a[1]) * Math.PI / 180;
+        const x = Math.sin(dLat / 2) ** 2 + Math.cos(a[0] * Math.PI / 180) * Math.cos(b[0] * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+        return 2 * R * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
       }
 
-      function cokgenOlustur(merkez, m2, seed) {
-        const yaricap = Math.max(0.0005, Math.min(0.0032, Math.sqrt(Math.max(120, m2)) * 0.000022));
-        return Array.from({ length: 6 }, (_, i) => {
-          const a = (i / 6) * Math.PI * 2 + (seed % 5) * 0.25;
-          const dalga = 0.72 + ((i * 37 + seed * 13) % 45) / 100;
-          return [merkez[0] + Math.sin(a) * yaricap * dalga, merkez[1] + Math.cos(a) * yaricap * 1.25 * dalga];
+      // 12 köşeli, gerçek m² alanıyla ölçekli organik fetih bölgesi
+      function fetihBolgesiOlustur(merkez, m2, seed) {
+        const esdegerYaricapMetre = Math.max(45, Math.sqrt(Math.max(120, m2) / Math.PI) * 1.45);
+        const latDeg = esdegerYaricapMetre / 111320;
+        const lngDeg = esdegerYaricapMetre / (111320 * Math.cos(merkez[0] * Math.PI / 180));
+        const n = 12;
+        return Array.from({ length: n }, (_, i) => {
+          const aci = (i / n) * Math.PI * 2;
+          const girinti = 0.78 + 0.28 * Math.sin(aci * 3 + seed) + 0.14 * Math.cos(aci * 2 - seed * 1.7);
+          return [
+            merkez[0] + Math.sin(aci) * latDeg * girinti,
+            merkez[1] + Math.cos(aci) * lngDeg * girinti
+          ];
         });
       }
+
+      // Çark dilimlerinin üzerine m² yazılarını yerleştir
+      const wheelEl = document.getElementById("carkWheel");
+      CARK_ODULLERI.forEach((deger, i) => {
+        const ortaAci = i * 72 + 36;
+        const lbl = document.createElement("div");
+        lbl.className = "wheel-label";
+        lbl.textContent = `${deger} m²`;
+        lbl.style.transform = `translate(-50%, -50%) rotate(${ortaAci}deg) translateY(-74px) rotate(${-ortaAci}deg)`;
+        wheelEl.appendChild(lbl);
+      });
 
       let map, tileLayer, playerMarker, polyGroup, tileOk = false;
       function setTileLayer(tema) {
@@ -199,7 +240,7 @@
         durumBadge.textContent = "Çevrimdışı Fetih Haritası Aktif";
         if (!window.L) return;
         try {
-          map = L.map("leafletMap", { zoomControl:false }).setView(rota.sonKonum || MERKEZ, 15);
+          map = L.map("leafletMap", { zoomControl:false }).setView(rota.sonKonum || MERKEZ, 16);
           polyGroup = L.layerGroup().addTo(map);
           setTileLayer(temaSelect.value);
           setTimeout(() => { if (!tileOk) { canvas.style.display = "block"; durumBadge.textContent = "Çevrimdışı Fetih Haritası Aktif"; } }, 2500);
@@ -216,12 +257,18 @@
           ctx.fillRect(0, 0, canvas.width, canvas.height);
           const nick = aktifNick();
           const benim = alanlar.filter(a => a.nick === nick).reduce((s, a) => s + (a.m2 || 0), 0);
-          ctx.fillStyle = "rgba(16,185,129,.25)";
+          const cx = canvas.width / 2, cy = canvas.height / 2;
+          const r = Math.min(125, 52 + Math.sqrt(Math.max(100, benim)) * 0.55);
+          ctx.fillStyle = "rgba(16,185,129,.26)";
           ctx.strokeStyle = renkInput.value || "#10b981";
           ctx.lineWidth = 3;
           ctx.beginPath();
-          const cx = canvas.width / 2, cy = canvas.height / 2;
-          [[0,-68],[66,-34],[54,48],[-10,72],[-76,26],[-58,-44]].forEach(([x,y], i) => i ? ctx.lineTo(cx+x, cy+y) : ctx.moveTo(cx+x, cy+y));
+          for (let i = 0; i < 12; i++) {
+            const a = (i / 12) * Math.PI * 2;
+            const d = r * (0.8 + 0.22 * Math.sin(a * 3));
+            const px = cx + Math.cos(a) * d, py = cy + Math.sin(a) * d;
+            i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+          }
           ctx.closePath(); ctx.fill(); ctx.stroke();
           ctx.fillStyle = t === "acik" ? "#0f172a" : "#fff";
           ctx.font = "700 15px system-ui,sans-serif"; ctx.textAlign = "center";
@@ -278,87 +325,17 @@
             polyGroup.clearLayers();
             const konum = rota.sonKonum || MERKEZ;
             alanlar.forEach((a, idx) => {
-              const merkez = a.merkez || noktaEkle(konum, idx + 1);
-              L.polygon(cokgenOlustur(merkez, a.m2 || 250, idx + 1), { color: a.renk || renkInput.value || "#10b981", fillOpacity: 0.25, weight: 2 }).addTo(polyGroup);
+              const merkez = a.merkez || konum;
+              const renk = a.renk || renkInput.value || "#10b981";
+              L.polygon(fetihBolgesiOlustur(merkez, a.m2 || 250, idx + 1), {
+                color: renk,
+                fillColor: renk,
+                fillOpacity: 0.28,
+                weight: 3,
+                smoothFactor: 1.5
+              }).addTo(polyGroup);
             });
             if (rota.coords && rota.coords.length > 1) {
               L.polyline(rota.coords, { color: renkInput.value || "#f59e0b", weight: 3, dashArray: "6,6" }).addTo(polyGroup);
             }
-            const icon = L.divIcon({
-              className: "",
-              html: `<div class="player-pin" style="background:${renkInput.value || secili.renk}">${secili.ikon}</div>`,
-              iconSize: [40, 40], iconAnchor: [20, 20]
-            });
-            if (playerMarker) map.removeLayer(playerMarker);
-            playerMarker = L.marker(konum, { icon }).addTo(polyGroup);
-          }
-          drawCanvas();
-        } catch (_) {}
-      }
-
-      document.getElementById("sifirlaBtn").addEventListener("click", () => {
-        ["yf_rota_v2", "yf_dunya_alanlari_v1", "yf_seri_v1"].forEach(k => localStorage.removeItem(k));
-        rota = { coords:[], mesafe:0, sonKonum:MERKEZ };
-        alanlar = [];
-        seri = { gun:0, sonTarih:"", carkTarih:bugun, carkKullanildi:false };
-        if (map) map.setView(MERKEZ, 15);
-        render();
-      });
-      temaSelect.addEventListener("change", () => { profil.tema = temaSelect.value; write("yf_profil_v1", profil); temaUygula(); });
-      document.getElementById("sesBtn").addEventListener("click", () => { profil.sesAcik = !profil.sesAcik; write("yf_profil_v1", profil); temaUygula(); });
-      document.getElementById("ayarBtn").addEventListener("click", () => document.getElementById("kurulum").classList.toggle("gizli"));
-      document.getElementById("baslatBtn").addEventListener("click", () => {
-        profil.nick = aktifNick(); profil.renk = renkInput.value;
-        if (seri.sonTarih !== bugun) { seri.gun = (seri.gun || 0) + 1; seri.sonTarih = bugun; write("yf_seri_v1", seri); }
-        write("yf_profil_v1", profil);
-        document.getElementById("kurulum").classList.add("gizli");
-        if (navigator.geolocation) {
-          navigator.geolocation.getCurrentPosition(p => {
-            rota.sonKonum = [p.coords.latitude, p.coords.longitude];
-            rota.coords = [...(rota.coords || []), rota.sonKonum].slice(-40);
-            write("yf_rota_v2", rota);
-            if (map) map.setView(rota.sonKonum, 15);
-            render();
-          });
-        }
-        render();
-      });
-      document.getElementById("konumBtn").addEventListener("click", () => {
-        const yeni = noktaEkle(rota.sonKonum || MERKEZ, (rota.coords || []).length + 1);
-        rota.sonKonum = yeni;
-        rota.coords = [...(rota.coords || []), yeni].slice(-40);
-        rota.mesafe = Number(rota.mesafe || 0) + 50;
-        write("yf_rota_v2", rota);
-        if (map) map.setView(yeni, 15);
-        render();
-      });
-
-      const modal = document.getElementById("carkModal");
-      const wheel = document.getElementById("carkWheel");
-      const carkBtn = document.getElementById("carkCevirBtn");
-      let donuyor = false;
-      document.getElementById("carkAcBtn").addEventListener("click", () => {
-        carkBtn.disabled = seri.carkKullanildi;
-        document.getElementById("carkSonuc").textContent = seri.carkKullanildi ? "Bitti" : "Hazır";
-        modal.classList.add("open");
-      });
-      document.getElementById("carkKapatBtn").addEventListener("click", () => modal.classList.remove("open"));
-      carkBtn.addEventListener("click", () => {
-        if (donuyor || seri.carkKullanildi) return;
-        donuyor = true; carkBtn.disabled = true;
-        const odul = [120, 250, 450, 750, 1200][Math.floor(Math.random() * 5)];
-        wheel.style.transform = `rotate(${1080 + Math.floor(Math.random() * 360)}deg)`;
-        setTimeout(() => {
-          alanlar.push({ nick: aktifNick(), m2: odul, merkez: rota.sonKonum || MERKEZ, renk: renkInput.value });
-          write("yf_dunya_alanlari_v1", alanlar);
-          seri.carkKullanildi = true; seri.carkTarih = bugun; write("yf_seri_v1", seri);
-          document.getElementById("carkSonuc").textContent = `+${odul} m²`;
-          donuyor = false; render();
-        }, 2000);
-      });
-
-      initMap(); temaUygula(); render();
-    })();
-  </script>
-</body>
-</html>
+        
