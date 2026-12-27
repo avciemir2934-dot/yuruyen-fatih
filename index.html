@@ -337,4 +337,28 @@
       const wheel = document.getElementById("carkWheel");
       const carkBtn = document.getElementById("carkCevirBtn");
       let donuyor = false;
-      document.getElementById("carkAcBtn").addEventListener("click", () 
+      document.getElementById("carkAcBtn").addEventListener("click", () => {
+        carkBtn.disabled = seri.carkKullanildi;
+        document.getElementById("carkSonuc").textContent = seri.carkKullanildi ? "Bitti" : "Hazır";
+        modal.classList.add("open");
+      });
+      document.getElementById("carkKapatBtn").addEventListener("click", () => modal.classList.remove("open"));
+      carkBtn.addEventListener("click", () => {
+        if (donuyor || seri.carkKullanildi) return;
+        donuyor = true; carkBtn.disabled = true;
+        const odul = [120, 250, 450, 750, 1200][Math.floor(Math.random() * 5)];
+        wheel.style.transform = `rotate(${1080 + Math.floor(Math.random() * 360)}deg)`;
+        setTimeout(() => {
+          alanlar.push({ nick: aktifNick(), m2: odul, merkez: rota.sonKonum || MERKEZ, renk: renkInput.value });
+          write("yf_dunya_alanlari_v1", alanlar);
+          seri.carkKullanildi = true; seri.carkTarih = bugun; write("yf_seri_v1", seri);
+          document.getElementById("carkSonuc").textContent = `+${odul} m²`;
+          donuyor = false; render();
+        }, 2000);
+      });
+
+      initMap(); temaUygula(); render();
+    })();
+  </script>
+</body>
+</html>
