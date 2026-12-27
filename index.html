@@ -15,7 +15,7 @@
     .card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:14px; display:grid; gap:8px; }
     .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:space-between; }
     .brand { display:flex; gap:12px; align-items:center; }
-    .logo { width:44px; height:44px; border-radius:14px; background:linear-gradient(135deg,#064e3b,#0284c7); border:1px solid rgba(245,158,11,.55); display:grid; place-items:center; }
+    .logo { width:56px; height:56px; border-radius:18px; display:grid; place-items:center; overflow:hidden; flex-shrink:0; }
     button, select { background:var(--soft); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:8px 12px; font-weight:700; cursor:pointer; touch-action:manipulation; }
     .danger { background:rgba(239,68,68,.18); border-color:rgba(239,68,68,.5); color:#fecaca; }
     .danger-solid { background:#dc2626; color:#fff; border:0; padding:12px 16px; width:100%; }
@@ -64,7 +64,30 @@
       <div class="row">
         <div class="brand">
           <div class="logo">
-            <svg width="28" height="28" viewBox="0 0 32 32" fill="none"><path d="M16 4L26 9V17.5C26 23.2 21.8 26.8 16 29C10.2 26.8 6 23.2 6 17.5V9L16 4Z" fill="#10b981" stroke="#fbbf24" stroke-width="1.8"/><path d="M16 9.5L18.3 14.2L23.5 14.9L19.7 18.6L20.6 23.8L16 21.3L11.4 23.8L12.3 18.6L8.5 14.9L13.7 14.2L16 9.5Z" fill="#fef3c7"/></svg>
+            <svg width="56" height="56" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Yürüyen Fatih Yürüme Logosu">
+              <defs>
+                <linearGradient id="yfLogoWalkBg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#0f172a"/>
+                  <stop offset="100%" stop-color="#064e3b"/>
+                </linearGradient>
+                <linearGradient id="yfLogoTrail" x1="12" y1="52" x2="54" y2="52" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#38bdf8"/>
+                  <stop offset="60%" stop-color="#10b981"/>
+                  <stop offset="100%" stop-color="#fbbf24"/>
+                </linearGradient>
+              </defs>
+              <rect x="4" y="4" width="56" height="56" rx="18" fill="url(#yfLogoWalkBg)" stroke="#34d399" stroke-opacity="0.5" stroke-width="2"/>
+              <path d="M11 22 H19" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round" opacity="0.75"/>
+              <path d="M9 29 H16" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" opacity="0.6"/>
+              <circle cx="35" cy="15" r="5" fill="#fde68a"/>
+              <path d="M31.5 11.5 L32.6 7.5 H38.4 L39.5 11.5 Z" fill="#dc2626"/>
+              <path d="M34 21 L29 33 L21 44" stroke="#f8fafc" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M30 32 L42 39 L45 48" stroke="#10b981" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M33 23 L42 29 L48 26" stroke="#fbbf24" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M32 23 L24 28" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/>
+              <path d="M12 53 Q32 48 52 53" stroke="url(#yfLogoTrail)" stroke-width="3.2" stroke-linecap="round"/>
+              <circle cx="52" cy="53" r="3" fill="#fbbf24"/>
+            </svg>
           </div>
           <div>
             <h1 style="margin:0;font-size:20px;">YÜRİYEN FATİH</h1>
