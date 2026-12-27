@@ -21,13 +21,13 @@
     .danger-solid { background:#dc2626; color:#fff; border:0; padding:12px 16px; width:100%; }
     .primary { background:linear-gradient(135deg,#10b981,#059669); color:#fff; border:0; padding:12px 16px; width:100%; }
     input[type="text"] { flex:1; min-width:170px; background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:12px; padding:10px 12px; }
-    .chars { display:grid; grid-template-columns:repeat(auto-fill,minmax(155px,1fr)); gap:8px; }
-    .char { display:flex; gap:8px; align-items:center; text-align:left; }
+    .chars { display:grid; grid-template-columns:repeat(auto-fill,minmax(165px,1fr)); gap:8px; }
+    .char { display:flex; gap:10px; align-items:center; text-align:left; }
     .char.active { border-color:var(--accent); background:rgba(16,185,129,.16); }
-    .avatar { width:30px; height:30px; border-radius:9px; display:grid; place-items:center; font-size:15px; flex-shrink:0; }
+    .avatar { width:40px; height:46px; border-radius:11px; display:flex; align-items:center; justify-content:center; flex-shrink:0; overflow:hidden; }
     .stats { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
     @media (min-width:640px) { .stats { grid-template-columns:repeat(4,1fr); } }
-    .map-shell { position:relative; border-radius:18px; overflow:hidden; border:1px solid var(--border); height:370px; background:var(--soft); }
+    .map-shell { position:relative; border-radius:18px; overflow:hidden; border:1px solid var(--border); height:390px; background:var(--soft); }
     #leafletMap, #fallbackCanvas { position:absolute; inset:0; width:100%; height:100%; }
     #leafletMap { z-index:1; }
     #fallbackCanvas { z-index:2; pointer-events:none; }
@@ -46,7 +46,8 @@
     .wheel { position:relative; width:220px; height:220px; border-radius:50%; border:6px solid #f59e0b; display:grid; place-items:center; background:conic-gradient(#10b981 0 72deg,#0284c7 72deg 144deg,#8b5cf6 144deg 216deg,#f59e0b 216deg 288deg,#ef4444 288deg 360deg); transition:transform 2.2s cubic-bezier(.15,.85,.2,1); }
     .wheel-label { position:absolute; left:50%; top:50%; font-size:11px; font-weight:800; color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.9); white-space:nowrap; pointer-events:none; }
     .wheel-core { position:relative; z-index:2; width:88px; height:88px; border-radius:50%; background:var(--bg); border:2px solid rgba(255,255,255,.15); display:grid; place-items:center; font-weight:800; font-size:15px; }
-    .player-pin { width:40px; height:40px; border-radius:50%; display:grid; place-items:center; font-size:20px; border:3px solid #fff; box-shadow:0 6px 18px rgba(0,0,0,.45); }
+    .leaflet-div-icon.yf-pin-wrap { background:transparent !important; border:0 !important; }
+    .player-pin { width:52px; height:58px; border-radius:16px; display:flex; align-items:center; justify-content:center; border:3px solid #fff; box-shadow:0 8px 20px rgba(0,0,0,.6); }
     .gizli { display:none; }
   </style>
 </head>
@@ -94,7 +95,7 @@
 
     <div class="map-shell">
       <div id="leafletMap"></div>
-      <canvas id="fallbackCanvas" width="960" height="370"></canvas>
+      <canvas id="fallbackCanvas" width="960" height="390"></canvas>
       <div class="hud">
         <div class="hud-top">
           <span class="badge" id="durumBadge">Harita yükleniyor...</span>
@@ -151,16 +152,69 @@
         document.head.appendChild(alt);
       }
 
+      // Kollu ve bacaklı SVG karakter çizici
+      function karakterSvg(id, anaRenk, size) {
+        const w = size || 36;
+        const h = Math.round(w * 1.18);
+        const detay = {
+          gs: { govde: "#d92626", serit: "#facc15", baslik: "none", aksesuar: "" },
+          fb: { govde: "#102a71", serit: "#facc15", baslik: "none", aksesuar: "" },
+          bjk: { govde: "#111827", serit: "#ffffff", baslik: "none", aksesuar: "" },
+          gezgin: { govde: "#10b981", serit: "#fef3c7", baslik: "sapka", aksesuar: "" },
+          sovalye: { govde: "#64748b", serit: "#cbd5e1", baslik: "kask", aksesuar: "kalkan" },
+          ninja: { govde: "#1e293b", serit: "#ef4444", baslik: "maske", aksesuar: "" },
+          sultan: { govde: "#7c2d12", serit: "#fbbf24", baslik: "kavuk", aksesuar: "" },
+          okcu: { govde: "#0284c7", serit: "#e0f2fe", baslik: "baslik", aksesuar: "yay" }
+        }[id] || { govde: anaRenk || "#d92626", serit: "#fde68a", baslik: "none", aksesuar: "" };
+
+        const aksesuarSvg = detay.aksesuar === "kalkan"
+          ? `<path d="M31 24 L37 26 L36 33 L31 36 L27 33 L26 26 Z" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.2"/>`
+          : detay.aksesuar === "yay"
+            ? `<path d="M33 20 Q39 28 33 36" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round"/>`
+            : "";
+
+        const baslikSvg = detay.baslik === "kavuk"
+          ? `<path d="M13 13 Q20 2 27 13 Z" fill="#fbbf24" stroke="#0f172a" stroke-width="1.2"/>`
+          : detay.baslik === "kask"
+            ? `<path d="M13 13 A7 7 0 0 1 27 13 Z" fill="#94a3b8" stroke="#0f172a" stroke-width="1.2"/>`
+            : detay.baslik === "sapka"
+              ? `<rect x="11" y="10" width="18" height="3" rx="1.5" fill="#d97706"/><path d="M14 10 L26 10 L24 6 L16 6 Z" fill="#b45309"/>`
+              : detay.baslik === "maske"
+                ? `<rect x="14" y="12" width="12" height="4" rx="1.5" fill="#0f172a"/>`
+                : detay.baslik === "baslik"
+                  ? `<path d="M14 12 L20 6 L26 12 Z" fill="#0369a1"/>`
+                  : "";
+
+        return `<svg width="${w}" height="${h}" viewBox="0 0 40 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <ellipse cx="20" cy="45" rx="9" ry="2.4" fill="rgba(0,0,0,.35)"/>
+          <path d="M16 32 L13 43" stroke="#0f172a" stroke-width="4.2" stroke-linecap="round"/>
+          <path d="M16 32 L13 43" stroke="${detay.serit}" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M24 32 L27 43" stroke="#0f172a" stroke-width="4.2" stroke-linecap="round"/>
+          <path d="M24 32 L27 43" stroke="${detay.serit}" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M13 21 L7 31" stroke="#0f172a" stroke-width="3.8" stroke-linecap="round"/>
+          <path d="M13 21 L7 31" stroke="${detay.govde}" stroke-width="2" stroke-linecap="round"/>
+          <path d="M27 21 L33 30" stroke="#0f172a" stroke-width="3.8" stroke-linecap="round"/>
+          <path d="M27 21 L33 30" stroke="${detay.govde}" stroke-width="2" stroke-linecap="round"/>
+          <rect x="13" y="19" width="14" height="14" rx="4" fill="${detay.govde}" stroke="#0f172a" stroke-width="1.5"/>
+          <line x1="20" y1="19" x2="20" y2="33" stroke="${detay.serit}" stroke-width="2.4"/>
+          <circle cx="20" cy="13" r="6.2" fill="#fde68a" stroke="#0f172a" stroke-width="1.5"/>
+          <circle cx="17.8" cy="13.2" r="1.1" fill="#0f172a"/>
+          <circle cx="22.2" cy="13.2" r="1.1" fill="#0f172a"/>
+          ${baslikSvg}
+          ${aksesuarSvg}
+        </svg>`;
+      }
+
       function startApp() {
         const KARAKTERLER = [
-          { id:"gs", ad:"GS Formalı Adam", ikon:"🔴", renk:"#d92626" },
-          { id:"fb", ad:"FB Formalı Adam", ikon:"🔵", renk:"#102a71" },
-          { id:"bjk", ad:"BJK Formalı Adam", ikon:"⚫", renk:"#111111" },
-          { id:"gezgin", ad:"Gezgin", ikon:"🧭", renk:"#10b981" },
-          { id:"sovalye", ad:"Şövalye", ikon:"🛡️", renk:"#64748b" },
-          { id:"ninja", ad:"Ninja", ikon:"🥷", renk:"#334155" },
-          { id:"sultan", ad:"Fatih", ikon:"👑", renk:"#d97706" },
-          { id:"okcu", ad:"Akıncı", ikon:"🏹", renk:"#0284c7" }
+          { id:"gs", ad:"GS Formalı Adam", renk:"#d92626" },
+          { id:"fb", ad:"FB Formalı Adam", renk:"#102a71" },
+          { id:"bjk", ad:"BJK Formalı Adam", renk:"#111111" },
+          { id:"gezgin", ad:"Gezgin", renk:"#10b981" },
+          { id:"sovalye", ad:"Şövalye", renk:"#64748b" },
+          { id:"ninja", ad:"Ninja", renk:"#334155" },
+          { id:"sultan", ad:"Fatih", renk:"#d97706" },
+          { id:"okcu", ad:"Akıncı", renk:"#0284c7" }
         ];
         const CARK_ODULLERI = [120, 250, 450, 750, 1200];
         const MERKEZ = [41.0082, 28.9784];
@@ -220,7 +274,7 @@
 
         const charsEl = document.getElementById("chars");
         charsEl.innerHTML = KARAKTERLER.map(k =>
-          `<button type="button" class="char ${k.id === secili.id ? "active" : ""}" data-id="${k.id}"><span class="avatar" style="background:${k.renk}22;border:1px solid ${k.renk}">${k.ikon}</span><span>${k.ad}</span></button>`
+          `<button type="button" class="char ${k.id === secili.id ? "active" : ""}" data-id="${k.id}"><span class="avatar" style="background:${k.renk}22;border:1px solid ${k.renk}">${karakterSvg(k.id, k.renk, 32)}</span><span>${k.ad}</span></button>`
         ).join("");
         charsEl.querySelectorAll(".char").forEach(btn => btn.addEventListener("click", () => {
           secili = KARAKTERLER.find(k => k.id === btn.dataset.id) || KARAKTERLER[0];
@@ -237,7 +291,9 @@
             if (!tileLoaded) {
               tileLoaded = true;
               canvas.style.display = "none";
-              durumBadge.textContent = tema === "uydu" ? "Uydu Haritası Aktif" : "Canlı Fetih Haritası Aktif";
+              durumBadge.textContent = tema === "uydu"
+                ? (stage === 0 ? "Güncel Uydu+Etiket Aktif" : "Uydu Haritası Aktif")
+                : "Canlı Fetih Haritası Aktif";
             }
           });
           layer.on("tileerror", () => {
@@ -266,9 +322,9 @@
             tileLoaded = false;
             layerStage = 0;
             const url = tema === "uydu"
-              ? "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+              ? "https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}"
               : "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
-            tileLayer = L.tileLayer(url, { maxZoom:19 }).addTo(map);
+            tileLayer = L.tileLayer(url, { maxZoom:20 }).addTo(map);
             attachTileEvents(tileLayer, tema, 0);
           } catch (_) {
             canvas.style.display = "block";
@@ -313,7 +369,7 @@
             ctx.closePath(); ctx.fill(); ctx.stroke();
             ctx.fillStyle = t === "acik" ? "#0f172a" : "#fff";
             ctx.font = "700 15px system-ui,sans-serif"; ctx.textAlign = "center";
-            ctx.fillText(`${secili.ikon} ${nick} · ${Math.round(benim).toLocaleString("tr-TR")} m²`, cx, cy + 4);
+            ctx.fillText(`${secili.ad} · ${Math.round(benim).toLocaleString("tr-TR")} m²`, cx, cy + 4);
           } catch (_) {}
         }
 
@@ -333,7 +389,7 @@
             const m = Number(rota.mesafe || 0);
             const benim = alanlar.filter(a => a.nick === nick).reduce((s, a) => s + (a.m2 || 0), 0);
             const fetihSayisi = alanlar.filter(a => a.nick === nick).length;
-            document.getElementById("oyuncuVal").textContent = `${secili.ikon} ${nick}`;
+            document.getElementById("oyuncuVal").innerHTML = `<span style="display:inline-flex;align-items:center;gap:8px;">${karakterSvg(secili.id, secili.renk, 24)}<span>${nick}</span></span>`;
             document.getElementById("seriBilgi").textContent = `Adım AT Fetih YAP · Seri: ${seri.gun || 0} gün · Herkese açık harita`;
             document.getElementById("mesafeVal").textContent = m >= 1000 ? `${(m/1000).toFixed(2)} km` : `${Math.round(m)} m`;
             document.getElementById("alanVal").textContent = `${Math.round(benim).toLocaleString("tr-TR")} m²`;
@@ -364,11 +420,12 @@
                 L.polyline(rota.coords, { color: renkInput.value || "#f59e0b", weight: 3, dashArray: "6,6" }).addTo(polyGroup);
               }
               const icon = L.divIcon({
-                className: "",
-                html: `<div class="player-pin" style="background:${renkInput.value || secili.renk}">${secili.ikon}</div>`,
-                iconSize: [40, 40], iconAnchor: [20, 20]
+                className: "yf-pin-wrap",
+                html: `<div class="player-pin" style="background:${renkInput.value || secili.renk}">${karakterSvg(secili.id, renkInput.value || secili.renk, 40)}</div>`,
+                iconSize: [52, 58], iconAnchor: [26, 29]
               });
               L.marker(konum, { icon }).addTo(polyGroup);
+              map.panTo(konum, { animate: false });
             }
             drawCanvas();
           } catch (_) {}
