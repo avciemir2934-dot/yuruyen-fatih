@@ -7,144 +7,65 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
   <style>
     :root {
-      --bg: #0b1120;
-      --card: #131c31;
-      --card-2: #1a2540;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #10b981;
-      --danger: #ef4444;
-      --gold: #f59e0b;
+      --bg: #0b1120; --card: #131c31; --card-2: #1a2540; --text: #f8fafc;
+      --muted: #94a3b8; --accent: #10b981; --danger: #ef4444; --gold: #f59e0b;
       --border: rgba(255,255,255,0.12);
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding: 12px;
-    }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); padding: 12px; }
     .app { max-width: 920px; margin: 0 auto; display: grid; gap: 12px; }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
-    }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px; }
     .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
     .controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
-    button, input[type="text"], select {
-      background: var(--card-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 11px 12px;
-      font-size: 14px;
-    }
-    button { cursor: pointer; font-weight: 600; transition: transform 0.12s ease, box-shadow 0.2s ease; }
-    button:active { transform: scale(0.96); }
+    button, input[type="text"], select { background: var(--card-2); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 11px 12px; font-size: 14px; }
+    button { cursor: pointer; font-weight: 600; }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-primary { background: var(--accent); color: #052e16; border: none; width: 100%; margin-top: 8px; font-weight: 700; padding: 13px; }
     .btn-danger { background: rgba(239,68,68,0.18); border-color: rgba(239,68,68,0.45); color: #fecaca; }
     .btn-gold { background: rgba(245,158,11,0.2); border-color: rgba(245,158,11,0.5); color: #fde68a; }
     .start-row { display: grid; grid-template-columns: 1fr 54px; gap: 8px; margin-top: 10px; }
-    input[type="color"] {
-      width: 100%; height: 44px; padding: 3px; border-radius: 12px;
-      border: 1px solid var(--border); background: var(--card-2); cursor: pointer;
-    }
+    input[type="color"] { width: 100%; height: 44px; padding: 3px; border-radius: 12px; border: 1px solid var(--border); background: var(--card-2); }
     .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-    .stat { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px; position: relative; overflow: hidden; }
-    .stat small { color: var(--muted); display: block; font-size: 11px; letter-spacing: 0.04em; }
+    .stat { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
+    .stat small { color: var(--muted); display: block; font-size: 11px; }
     .stat strong { display: block; font-size: 20px; margin-top: 4px; }
-    .stat.flash { box-shadow: 0 0 0 2px rgba(16,185,129,0.75), 0 0 22px rgba(16,185,129,0.35); }
     .map-wrap { padding: 0; overflow: hidden; position: relative; }
-    .map-bar {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 8px; padding: 10px 12px; background: var(--card-2); border-bottom: 1px solid var(--border);
-    }
+    .map-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 12px; background: var(--card-2); border-bottom: 1px solid var(--border); }
     .map-actions { display: flex; flex-wrap: wrap; gap: 6px; }
-    #map { width: 100%; height: 430px; min-height: 340px; background: #0f172a; position: relative; z-index: 1; }
+    .map-stage { position: relative; width: 100%; height: 430px; min-height: 340px; background: #0f172a; }
+    #map, #fallbackCanvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    #map { z-index: 2; }
+    #fallbackCanvas { z-index: 1; display: none; }
     #map img { max-width: none !important; }
-    .fx-layer {
-      position: absolute; inset: 48px 0 0 0; pointer-events: none; z-index: 450; overflow: hidden;
-    }
+    .fx-layer { position: absolute; inset: 0; pointer-events: none; z-index: 500; overflow: hidden; }
     .floating-gain {
-      position: absolute; left: 50%; top: 46%; transform: translate(-50%, 0);
+      position: absolute; left: 50%; top: 45%; transform: translate(-50%, 0);
       font-size: 22px; font-weight: 900; color: #fde047;
-      text-shadow: 0 3px 14px rgba(0,0,0,0.9), 0 0 18px rgba(245,158,11,0.7);
-      animation: floatUp 1.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-      white-space: nowrap;
+      text-shadow: 0 3px 14px rgba(0,0,0,0.95);
+      animation: floatUp 1.5s ease-out forwards; white-space: nowrap;
     }
     @keyframes floatUp {
-      0% { opacity: 0; transform: translate(-50%, 14px) scale(0.75); }
-      20% { opacity: 1; transform: translate(-50%, -8px) scale(1.12); }
-      100% { opacity: 0; transform: translate(-50%, -78px) scale(0.95); }
+      0% { opacity: 0; transform: translate(-50%, 12px) scale(0.8); }
+      20% { opacity: 1; transform: translate(-50%, -6px) scale(1.1); }
+      100% { opacity: 0; transform: translate(-50%, -72px) scale(0.95); }
     }
+    .err-bar { display: none; background: rgba(239,68,68,0.2); color: #fecaca; padding: 8px 12px; font-size: 12px; }
     .pill { font-size: 12px; color: var(--muted); }
     .board, .quests { display: grid; gap: 6px; margin-top: 8px; }
-    .board-item, .quest-item {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 9px 11px; border-radius: 10px; background: var(--card-2); font-size: 13px;
-    }
+    .board-item, .quest-item { display: flex; justify-content: space-between; align-items: center; padding: 9px 11px; border-radius: 10px; background: var(--card-2); font-size: 13px; }
     .quest-done { border: 1px solid rgba(16,185,129,0.5); color: #6ee7b7; }
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.85);
-      display: none; align-items: center; justify-content: center; padding: 14px; z-index: 9999;
-    }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(2,6,23,0.85); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 9999; }
     .modal-backdrop.open { display: flex; }
-    .modal {
-      width: 100%; max-width: 480px; max-height: 85vh; overflow-y: auto;
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 16px; padding: 16px; display: grid; gap: 12px;
-    }
+    .modal { width: 100%; max-width: 480px; max-height: 85vh; overflow-y: auto; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; display: grid; gap: 12px; }
     .char-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .char-opt { display: flex; align-items: center; gap: 8px; text-align: left; padding: 8px; }
     .char-opt.active { border-color: var(--accent); background: rgba(16,185,129,0.18); }
-    .wheel-stage {
-      position: relative; width: 240px; height: 240px; margin: 4px auto;
-      display: flex; align-items: center; justify-content: center;
-    }
-    .wheel-pointer {
-      position: absolute; top: -8px; left: 50%; transform: translateX(-50%);
-      width: 0; height: 0; border-left: 12px solid transparent; border-right: 12px solid transparent;
-      border-top: 20px solid #fff; z-index: 3; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.6));
-    }
-    .wheel-disc {
-      width: 224px; height: 224px; border-radius: 50%; border: 4px solid #fff;
-      background: conic-gradient(
-        #10b981 0deg 60deg,
-        #3b82f6 60deg 120deg,
-        #f59e0b 120deg 180deg,
-        #ef4444 180deg 240deg,
-        #8b5cf6 240deg 300deg,
-        #14b8a6 300deg 360deg
-      );
-      transition: transform 3.4s cubic-bezier(0.15, 0.85, 0.2, 1);
-      position: relative; box-shadow: 0 10px 25px rgba(0,0,0,0.5);
-    }
-    .wheel-labels { position: absolute; inset: 0; pointer-events: none; }
-    .wheel-labels span {
-      position: absolute; left: 50%; top: 50%; font-size: 11px; font-weight: 800; color: #fff;
-      text-shadow: 0 1px 3px rgba(0,0,0,0.85); transform-origin: 0 0;
-    }
-    .char-pin-wrap {
-      display: flex; flex-direction: column; align-items: center;
-      animation: liveBob 1.7s ease-in-out infinite;
-    }
-    @keyframes liveBob {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-4px); }
-    }
-    .char-tag {
-      background: rgba(11,17,32,0.92); color: #fff; border: 1.5px solid #10b981;
-      border-radius: 999px; padding: 2px 7px; font-size: 11px; font-weight: 700;
-      white-space: nowrap; margin-top: -2px; box-shadow: 0 2px 6px rgba(0,0,0,0.5);
-    }
-    .offline-tag {
-      background: rgba(15,23,42,0.88); color: #cbd5e1; border: 1px solid #64748b;
-      border-radius: 8px; padding: 2px 7px; font-size: 11px; font-weight: 600; white-space: nowrap;
-    }
+    .wheel-stage { position: relative; width: 224px; height: 224px; margin: 4px auto; }
+    .wheel-pointer { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); border-left: 11px solid transparent; border-right: 11px solid transparent; border-top: 18px solid #fff; z-index: 3; }
+    .wheel-disc { width: 224px; height: 224px; border-radius: 50%; border: 4px solid #fff; background: conic-gradient(#10b981 0 60deg,#3b82f6 60deg 120deg,#f59e0b 120deg 180deg,#ef4444 180deg 240deg,#8b5cf6 240deg 300deg,#14b8a6 300deg 360deg); transition: transform 3.2s cubic-bezier(0.15,0.85,0.2,1); }
+    .char-pin-wrap { display: flex; flex-direction: column; align-items: center; }
+    .char-tag { background: rgba(11,17,32,0.92); color: #fff; border: 1.5px solid #10b981; border-radius: 999px; padding: 2px 7px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .offline-tag { background: rgba(15,23,42,0.9); color: #cbd5e1; border: 1px solid #64748b; border-radius: 8px; padding: 2px 7px; font-size: 11px; white-space: nowrap; }
   </style>
 </head>
 <body>
@@ -167,7 +88,7 @@
         <button id="resetBtn" class="btn-danger" type="button">Tümünü Sıfırla</button>
       </div>
       <div class="start-row">
-        <input id="nickInput" type="text" placeholder="Oyuncu adını yaz (ör. Fatih)" maxlength="24" />
+        <input id="nickInput" type="text" placeholder="Oyuncu adını yaz (ör. Fatih Sultan Mehmet)" maxlength="24" />
         <input id="colorInput" type="color" value="#10b981" title="Toprak Rengi Seç" />
       </div>
       <button id="startBtn" class="btn-primary" type="button">Adım AT Fetih YAP - Oyuna Başla &amp; Konumu Aç</button>
@@ -176,9 +97,9 @@
     <div class="stats">
       <div class="stat"><small>OYUNCU</small><strong id="playerState">Hazır değil</strong></div>
       <div class="stat"><small>ÇARK HAKKI</small><strong id="wheelText">1 / 1</strong><small>Günlük</small></div>
-      <div class="stat" id="todayDistCard"><small>BUGÜN MESAFE</small><strong id="todayDist">0 m</strong><small>Günlük sayaç</small></div>
-      <div class="stat" id="totalAreaCard"><small>TOPLAM ALAN</small><strong id="totalArea">0 m²</strong><small>Tüm topraklar</small></div>
-      <div class="stat" id="todayAreaCard"><small>BUGÜN ALAN</small><strong id="todayArea">0 m²</strong><small>Bugün alınan</small></div>
+      <div class="stat"><small>BUGÜN MESAFE</small><strong id="todayDist">0 m</strong><small>Günlük sayaç</small></div>
+      <div class="stat"><small>TOPLAM ALAN</small><strong id="totalArea">0 m²</strong><small>Tüm topraklar</small></div>
+      <div class="stat"><small>BUGÜN ALAN</small><strong id="todayArea">0 m²</strong><small>Bugün alınan</small></div>
       <div class="stat"><small>TOPLAM MESAFE</small><strong id="totalDist">0 m</strong><small>Tüm zamanlar</small></div>
     </div>
 
@@ -191,8 +112,12 @@
           <button id="layerBtn" type="button">Katman: Uydu</button>
         </div>
       </div>
-      <div id="map"></div>
-      <div class="fx-layer" id="fxLayer"></div>
+      <div class="err-bar" id="errBar"></div>
+      <div class="map-stage" id="mapStage">
+        <div id="map"></div>
+        <canvas id="fallbackCanvas"></canvas>
+        <div class="fx-layer" id="fxLayer"></div>
+      </div>
     </div>
 
     <div class="card">
@@ -208,27 +133,19 @@
 
   <div class="modal-backdrop" id="charModal">
     <div class="modal">
-      <div class="row">
-        <strong>Karakter Seçimi</strong>
-        <button id="closeCharModalBtn" type="button">Kapat</button>
-      </div>
+      <div class="row"><strong>Karakter Seçimi</strong><button id="closeCharModalBtn" type="button">Kapat</button></div>
       <div class="char-grid" id="charGrid"></div>
     </div>
   </div>
 
   <div class="modal-backdrop" id="wheelModal">
     <div class="modal" style="text-align:center;">
-      <div class="row">
-        <strong>Günlük Fetih Çarkı</strong>
-        <button id="closeWheelModalBtn" type="button">Kapat</button>
-      </div>
+      <div class="row"><strong>Günlük Fetih Çarkı</strong><button id="closeWheelModalBtn" type="button">Kapat</button></div>
       <div class="wheel-stage">
         <div class="wheel-pointer"></div>
-        <div class="wheel-disc" id="wheelDisc">
-          <div class="wheel-labels" id="wheelLabels"></div>
-        </div>
+        <div class="wheel-disc" id="wheelDisc"></div>
       </div>
-      <div id="wheelResult" class="pill">Çarkı çevir, bulunduğun konuma çokgen toprak ekle!</div>
+      <div id="wheelResult" class="pill">Çarkı çevir, çokgen toprak kazan!</div>
       <button id="spinNowBtn" class="btn-primary" type="button">Çarkı Çevir</button>
     </div>
   </div>
@@ -236,7 +153,7 @@
   <div class="modal-backdrop" id="resetModal">
     <div class="modal">
       <strong>Tüm Verileri Sıfırla?</strong>
-      <div class="pill">Tüm çokgen toprakların, mesafe sayaçların, seri günün ve karakter ayarların silinecek. Bu işlem geri alınamaz.</div>
+      <div class="pill">Tüm topraklar, mesafeler ve ayarlar silinecek.</div>
       <div class="row" style="justify-content:flex-end;">
         <button id="cancelResetBtn" type="button">Vazgeç</button>
         <button id="confirmResetBtn" class="btn-danger" type="button">Evet, Tümünü Sıfırla</button>
@@ -246,26 +163,8 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
   <script>
-    window.addEventListener("error", (ev) => {
-      const el = document.getElementById("gpsStatus");
-      if (el) el.textContent = "JS: " + (ev.message || "Hata");
-    });
-
-    (function () {
-      if (typeof L === "undefined") {
-        const s = document.createElement("script");
-        s.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
-        s.async = true;
-        document.head.appendChild(s);
-      }
-    })();
-  </script>
-  <script>
-    const SUPABASE_URL = "";
-    const SUPABASE_ANON_KEY = "";
-    const STORAGE_KEY = "yuruyen_fatih_state_v7";
+    const STORAGE_KEY = "yuruyen_fatih_state_v8";
     const ONLINE_WINDOW_MS = 2 * 60 * 1000;
-
     const CHARS = [
       { id: "fsm", name: "Fatih Sultan Mehmet", style: "fsm", body: "#047857", cape: "#dc2626", hat: "#f59e0b" },
       { id: "akinci", name: "Akıncı", style: "akinci", body: "#1d4ed8", cape: "#0f172a", hat: "#e2e8f0" },
@@ -283,143 +182,155 @@
       { id: "buyucu", name: "Büyücü", style: "mage", body: "#4f46e5", cape: "#312e81", hat: "#c084fc" },
       { id: "samuray", name: "Samuray", style: "samurai", body: "#991b1b", cape: "#1e293b", hat: "#f59e0b" }
     ];
+    const WHEEL_SLICES = [200, 450, 750, 1200, 300, 900];
+    const $ = id => document.getElementById(id);
 
-    const WHEEL_SLICES = [
-      { label: "+200 m²", area: 200 },
-      { label: "+450 m²", area: 450 },
-      { label: "+750 m²", area: 750 },
-      { label: "+1200 m²", area: 1200 },
-      { label: "+300 m²", area: 300 },
-      { label: "+900 m²", area: 900 }
-    ];
+    function showErr(msg) {
+      const b = $("errBar");
+      if (b) { b.style.display = "block"; b.textContent = "Uyarı: " + msg; }
+    }
+    window.addEventListener("error", e => showErr(e.message || "JS hatası"));
 
-    function byId(id) { return document.getElementById(id); }
-
-    function buildCharacterSVG(c, size = 42) {
-      let headAndGear = `<circle cx="24" cy="12" r="5.2" fill="#fde68a" stroke="#0f172a" stroke-width="1.2"/>
-        <path d="M18 10 Q24 2 30 10 Z" fill="${c.hat}"/>`;
-      if (c.style === "alien") {
-        headAndGear = `<ellipse cx="24" cy="12" rx="6.2" ry="5.2" fill="#4ade80" stroke="#052e16" stroke-width="1.2"/>
-          <line x1="20" y1="7" x2="17" y2="2" stroke="#a3e635" stroke-width="1.8"/>
-          <line x1="28" y1="7" x2="31" y2="2" stroke="#a3e635" stroke-width="1.8"/>
-          <circle cx="21.5" cy="12" r="1.4" fill="#0f172a"/><circle cx="26.5" cy="12" r="1.4" fill="#0f172a"/>`;
-      } else if (c.style === "astro") {
-        headAndGear = `<circle cx="24" cy="12" r="6.6" fill="#f8fafc" stroke="#334155" stroke-width="1.6"/>
-          <rect x="19.5" y="9" width="9" height="5.5" rx="2.5" fill="#0ea5e9"/>`;
-      } else if (c.style === "pirate") {
-        headAndGear = `<circle cx="24" cy="12" r="5.2" fill="#fde68a" stroke="#0f172a" stroke-width="1.2"/>
-          <path d="M17 11 Q24 5 31 11 L33 13 L15 13 Z" fill="#0f172a"/>`;
-      } else if (c.style === "ninja") {
-        headAndGear = `<circle cx="24" cy="12" r="5.2" fill="#0f172a"/>
-          <rect x="18.5" y="9.5" width="11" height="3" fill="#ef4444"/>`;
-      } else if (c.style === "royal") {
-        headAndGear = `<circle cx="24" cy="12" r="5.2" fill="#fde68a" stroke="#0f172a" stroke-width="1.2"/>
-          <polygon points="18,10 20,4 24,8 28,4 30,10" fill="#facc15"/>`;
-      }
-      const jerseyStripe = c.style === "jersey" ? `<rect x="22.5" y="18" width="3" height="14" fill="${c.stripe || "#fff"}"/>` : "";
-      const weaponSvg = c.style === "akinci"
-        ? `<path d="M35 16 Q42 26 35 36" stroke="#fde68a" stroke-width="2.2" fill="none"/><line x1="35" y1="16" x2="35" y2="36" stroke="#fff" stroke-width="1"/>`
-        : c.style === "yeniceri"
-        ? `<line x1="36" y1="8" x2="36" y2="44" stroke="#e2e8f0" stroke-width="2.2"/><polygon points="36,5 33,11 39,11" fill="#fde68a"/>`
-        : `<line x1="35" y1="26" x2="42" y2="15" stroke="#f8fafc" stroke-width="2.2"/>`;
+    function buildCharacterSVG(c, size = 40) {
+      const stripe = c.style === "jersey" ? `<rect x="22.5" y="18" width="3" height="14" fill="${c.stripe || "#fff"}"/>` : "";
+      const head = c.style === "alien"
+        ? `<ellipse cx="24" cy="12" rx="6.2" ry="5.2" fill="#4ade80"/><circle cx="21.5" cy="12" r="1.4" fill="#0f172a"/><circle cx="26.5" cy="12" r="1.4" fill="#0f172a"/>`
+        : c.style === "astro"
+        ? `<circle cx="24" cy="12" r="6.4" fill="#f8fafc"/><rect x="19.5" y="9.5" width="9" height="5" rx="2" fill="#0ea5e9"/>`
+        : `<circle cx="24" cy="12" r="5.2" fill="#fde68a"/><path d="M18 10 Q24 2 30 10 Z" fill="${c.hat}"/>`;
       return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
         <path d="M17 19 L11 35 L24 33 L35 35 L31 19 Z" fill="${c.cape}" opacity="0.9"/>
         <line x1="21" y1="31" x2="17" y2="44" stroke="#f8fafc" stroke-width="3.2" stroke-linecap="round"/>
         <line x1="27" y1="31" x2="31" y2="44" stroke="#f8fafc" stroke-width="3.2" stroke-linecap="round"/>
-        <rect x="18" y="18" width="12" height="14" rx="4" fill="${c.body}" stroke="#0f172a" stroke-width="1.4"/>
-        ${jerseyStripe}
+        <rect x="18" y="18" width="12" height="14" rx="4" fill="${c.body}"/>
+        ${stripe}
         <line x1="18" y1="21" x2="11" y2="28" stroke="#fde68a" stroke-width="3" stroke-linecap="round"/>
         <line x1="30" y1="21" x2="36" y2="26" stroke="#fde68a" stroke-width="3" stroke-linecap="round"/>
-        ${headAndGear}
-        ${weaponSvg}
+        ${head}
       </svg>`;
     }
 
     const defaultState = () => ({
-      nick: "",
-      charIndex: 0,
-      color: "#10b981",
-      soundOn: true,
-      layer: "satellite",
-      wheelUsedDate: "",
-      todayDist: 0,
-      totalDist: 0,
-      todayArea: 0,
-      totalArea: 0,
-      streak: 0,
-      lastDate: "",
-      lastOnlineAt: 0,
-      coords: [41.0082, 28.9784],
-      trail: [],
-      territories: [],
+      nick: "", charIndex: 0, color: "#10b981", soundOn: true, layer: "satellite",
+      wheelUsedDate: "", todayDist: 0, totalDist: 0, todayArea: 0, totalArea: 0,
+      streak: 0, lastDate: "", lastOnlineAt: 0, coords: [41.0082, 28.9784],
+      trail: [], territories: [],
       peers: [
-        {
-          nick: "Beyazıt", charIndex: 2, color: "#ef4444", area: 4200,
-          lastSeen: Date.now() - 25 * 60 * 1000,
-          coords: [41.0124, 28.9672], lastKnownCoords: [41.0124, 28.9672],
-          polygon: [[41.0116, 28.9661],[41.0129, 28.9658],[41.0135, 28.9675],[41.0126, 28.9688],[41.0114, 28.9680]]
-        },
-        {
-          nick: "Orhan", charIndex: 1, color: "#3b82f6", area: 2850,
-          lastSeen: Date.now() - 40 * 1000,
-          coords: [41.0165, 28.9835], lastKnownCoords: [41.0165, 28.9835],
-          polygon: [[41.0158, 28.9825],[41.0171, 28.9822],[41.0176, 28.9841],[41.0162, 28.9848],[41.0155, 28.9836]]
-        }
+        { nick: "Beyazıt", charIndex: 2, color: "#ef4444", area: 4200, lastSeen: Date.now() - 25 * 60 * 1000, coords: [41.0124, 28.9672], polygon: [[41.0116,28.9661],[41.0129,28.9658],[41.0135,28.9675],[41.0126,28.9688],[41.0114,28.9680]] },
+        { nick: "Orhan", charIndex: 1, color: "#3b82f6", area: 2850, lastSeen: Date.now() - 40 * 1000, coords: [41.0165, 28.9835], polygon: [[41.0158,28.9825],[41.0171,28.9822],[41.0176,28.9841],[41.0162,28.9848],[41.0155,28.9836]] }
       ]
     });
 
     function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        return raw ? { ...defaultState(), ...JSON.parse(raw) } : defaultState();
-      } catch {
-        return defaultState();
-      }
+      try { const r = localStorage.getItem(STORAGE_KEY); return r ? { ...defaultState(), ...JSON.parse(r) } : defaultState(); }
+      catch { return defaultState(); }
     }
 
     let state = loadState();
-    let map = null, tileLayer = null, territoryLayer = null, markersLayer = null, fxMapLayer = null, watchId = null;
-    let wheelRotation = 0, wheelSpinning = false, resetInProgress = false, audioCtx = null;
+    let map = null, tileLayer = null, territoryLayer = null, markersLayer = null, watchId = null;
+    let useCanvasFallback = false, wheelRotation = 0, wheelSpinning = false, resetInProgress = false, audioCtx = null;
 
-    function saveState() {
-      if (resetInProgress) return;
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
-    }
+    const todayKey = () => new Date().toISOString().slice(0, 10);
+    function saveState() { if (!resetInProgress) try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {} }
 
-    function todayKey() { return new Date().toISOString().slice(0, 10); }
-
-    function playTone(freq = 620, ms = 90, type = "triangle", gainVal = 0.08) {
+    function playTone(f = 620, ms = 90) {
       if (!state.soundOn) return;
       try {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = type;
-        osc.frequency.value = freq;
-        gain.gain.value = gainVal;
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + ms / 1000);
-        osc.stop(audioCtx.currentTime + ms / 1000 + 0.02);
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.frequency.value = f; g.gain.value = 0.07; o.connect(g); g.connect(audioCtx.destination);
+        o.start(); o.stop(audioCtx.currentTime + ms / 1000);
       } catch {}
     }
 
-    function playConquestSound() {
-      playTone(523, 90, "triangle", 0.09);
-      setTimeout(() => playTone(659, 90, "triangle", 0.09), 75);
-      setTimeout(() => playTone(784, 150, "triangle", 0.1), 150);
+    function floatGain(txt) {
+      const fx = $("fxLayer"); if (!fx) return;
+      const d = document.createElement("div"); d.className = "floating-gain"; d.textContent = txt;
+      fx.appendChild(d); setTimeout(() => d.remove(), 1550);
     }
 
-    function triggerGainEffect(text, coords) {
-      const fx = byId("fxLayer");
-      if (fx) {
-        const el = document.createElement("div");
-        el.className = "floating-gain";
-        el.textContent = text;
-        fx.appendChild(el);
-        setTimeout(() => el.remove(), 1600);
+    function createPolygon(center, radiusM, sides = 7, seed = 1) {
+      const [lat, lng] = center;
+      const kLat = 1 / 111320, kLng = 1 / (111320 * Math.cos(lat * Math.PI / 180));
+      return Array.from({ length: sides }, (_, i) => {
+        const a = (i / sides) * Math.PI * 2;
+        const r = radiusM * (0.75 + 0.45 * Math.abs(Math.sin((i + 1) * 2.1 + seed)));
+        return [lat + Math.sin(a) * r * kLat, lng + Math.cos(a) * r * kLng];
+      });
+    }
+
+    function calcAreaFromDist(d) { return Math.round(Math.max(40, d) * 12.5); }
+
+    function addTerritory(poly, area, owner, color) {
+      state.territories.push({ poly, area, owner, color });
+      state.todayArea += area; state.totalArea += area;
+      playTone(840, 140); floatGain(`+${area} m² Fetih!`);
+    }
+
+    function createTile(mode) {
+      return mode === "osm"
+        ? L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 })
+        : L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19 });
+    }
+
+    function drawFallbackCanvas() {
+      const c = $("fallbackCanvas"), stage = $("mapStage");
+      if (!c || !stage) return;
+      c.width = stage.clientWidth || 600; c.height = stage.clientHeight || 430;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = state.layer === "satellite" ? "#0b2538" : "#1e293b";
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.strokeStyle = "rgba(255,255,255,0.08)";
+      for (let x = 0; x < c.width; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, c.height); ctx.stroke(); }
+      for (let y = 0; y < c.height; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(c.width, y); ctx.stroke(); }
+      const cx = c.width / 2, cy = c.height / 2;
+      state.territories.forEach((t, idx) => {
+        const rad = Math.min(140, 28 + Math.sqrt(t.area) * 1.4) + idx * 4;
+        ctx.beginPath();
+        for (let i = 0; i < 7; i++) {
+          const a = (i / 7) * Math.PI * 2;
+          const x = cx + Math.cos(a) * rad, y = cy + Math.sin(a) * rad;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.closePath(); ctx.fillStyle = (t.color || "#10b981") + "44"; ctx.strokeStyle = t.color || "#10b981"; ctx.lineWidth = 2; ctx.fill(); ctx.stroke();
+      });
+      ctx.fillStyle = "#fff"; ctx.font = "bold 13px system-ui";
+      ctx.fillText((CHARS[state.charIndex]?.name || "Fatih") + (state.nick ? " · " + state.nick : ""), cx - 50, cy + 6);
+    }
+
+    function initMap() {
+      if (typeof L === "undefined") {
+        useCanvasFallback = true; $("map").style.display = "none"; $("fallbackCanvas").style.display = "block";
+        showErr("Leaflet CDN yüklenemedi, yedek harita aktif."); drawFallbackCanvas(); return;
       }
-      ["todayAreaCard", "totalAreaCard", "todayDistCard"].forEach(id => {
-        const card = byId(id);
-        if 
+      try {
+        map = L.map("map").setView(state.coords, 15);
+        tileLayer = createTile(state.layer).addTo(map);
+        let tileErrors = 0;
+        tileLayer.on("tileerror", () => {
+          tileErrors++;
+          if (state.layer === "satellite") switchLayer("osm");
+          else if (tileErrors > 8) { useCanvasFallback = true; $("map").style.display = "none"; $("fallbackCanvas").style.display = "block"; drawFallbackCanvas(); }
+        });
+        territoryLayer = L.layerGroup().addTo(map);
+        markersLayer = L.layerGroup().addTo(map);
+        if ("ResizeObserver" in window) new ResizeObserver(() => map && map.invalidateSize()).observe($("mapStage"));
+        setTimeout(() => map && map.invalidateSize(), 200);
+        renderMap();
+      } catch (e) {
+        useCanvasFallback = true; $("map").style.display = "none"; $("fallbackCanvas").style.display = "block";
+        showErr(e.message); drawFallbackCanvas();
+      }
+    }
+
+    function switchLayer(mode) {
+      state.layer = mode;
+      $("themeSelect").value = mode;
+      $("layerBtn").textContent = mode === "satellite" ? "Katman: Uydu" : "Katman: Harita";
+      if (map && tileLayer) { map.removeLayer(tileLayer); tileLayer = createTile(mode).addTo(map); map.invalidateSize(); }
+      if (useCanvasFallback) drawFallbackCanvas();
+      saveState();
+    }
+
+    function renderMap() {
+      const now = Date.now(), selfOnline = Boolean(state.nick) && (now - state.lastOnlineAt <= ONLINE_WINDOW_MS);
