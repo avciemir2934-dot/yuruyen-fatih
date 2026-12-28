@@ -93,7 +93,7 @@
     }
     .modal-backdrop.open { display: flex; }
     .modal {
-      width: 100%; max-width: 460px; max-height: 85vh; overflow-y: auto;
+      width: 100%; max-width: 480px; max-height: 85vh; overflow-y: auto;
       background: var(--card); border: 1px solid var(--border);
       border-radius: 16px; padding: 16px; display: grid; gap: 12px;
     }
@@ -255,25 +255,26 @@
   <script>
     const SUPABASE_URL = "";
     const SUPABASE_ANON_KEY = "";
-    const STORAGE_KEY = "yuruyen_fatih_state_v5";
+    const STORAGE_KEY = "yuruyen_fatih_state_v6";
     const ONLINE_WINDOW_MS = 2 * 60 * 1000;
 
+    // 15 Kollu & Bacaklı SVG Karakter (İstenen kadro)
     const CHARS = [
-      { id: "fatih", name: "Fatih", body: "#10b981", cape: "#e11d48", hat: "#f59e0b", weapon: "sword" },
-      { id: "akinci", name: "Akıncı", body: "#3b82f6", cape: "#1d4ed8", hat: "#e2e8f0", weapon: "bow" },
-      { id: "yeniceri", name: "Yeniçeri", body: "#ef4444", cape: "#991b1b", hat: "#f8fafc", weapon: "spear" },
-      { id: "mimar", name: "Mimar", body: "#f59e0b", cape: "#b45309", hat: "#fef3c7", weapon: "staff" },
-      { id: "levent", name: "Levent", body: "#06b6d4", cape: "#0e7490", hat: "#cffafe", weapon: "sword" },
-      { id: "sipahi", name: "Sipahi", body: "#a855f7", cape: "#6b21a8", hat: "#f3e8ff", weapon: "spear" },
-      { id: "subasi", name: "Subaşı", body: "#ec4899", cape: "#9d174d", hat: "#fce7f3", weapon: "sword" },
-      { id: "deliler", name: "Deliler", body: "#f97316", cape: "#9a3412", hat: "#ffedd5", weapon: "axe" },
-      { id: "azap", name: "Azap", body: "#84cc16", cape: "#3f6212", hat: "#ecfccb", weapon: "bow" },
-      { id: "humbaraci", name: "Humbaracı", body: "#6366f1", cape: "#3730a3", hat: "#e0e7ff", weapon: "staff" },
-      { id: "lagimci", name: "Lağımcı", body: "#78716c", cape: "#44403c", hat: "#f5f5f4", weapon: "axe" },
-      { id: "bostanci", name: "Bostancı", body: "#14b8a6", cape: "#115e59", hat: "#ccfbf1", weapon: "spear" },
-      { id: "mehter", name: "Mehter", body: "#eab308", cape: "#854d0e", hat: "#fef9c3", weapon: "staff" },
-      { id: "kaptan", name: "Kaptan", body: "#0284c7", cape: "#075985", hat: "#e0f2fe", weapon: "sword" },
-      { id: "seyyah", name: "Seyyah", body: "#d946ef", cape: "#86198f", hat: "#fae8ff", weapon: "bow" }
+      { id: "fsm", name: "Fatih Sultan Mehmet", style: "fsm", body: "#047857", cape: "#dc2626", hat: "#f59e0b" },
+      { id: "akinci", name: "Akıncı", style: "akinci", body: "#1d4ed8", cape: "#0f172a", hat: "#e2e8f0" },
+      { id: "yeniceri", name: "Yeniçeri", style: "yeniceri", body: "#b91c1c", cape: "#7f1d1d", hat: "#f8fafc" },
+      { id: "uzayli", name: "Uzaylı", style: "alien", body: "#22c55e", cape: "#15803d", hat: "#a3e635" },
+      { id: "astronot", name: "Astronot", style: "astro", body: "#e2e8f0", cape: "#38bdf8", hat: "#94a3b8" },
+      { id: "korsan", name: "Korsan", style: "pirate", body: "#334155", cape: "#0f172a", hat: "#ef4444" },
+      { id: "gs", name: "GS Formalı", style: "jersey", body: "#a90432", cape: "#fdb912", hat: "#fdb912", stripe: "#fdb912" },
+      { id: "fb", name: "FB Formalı", style: "jersey", body: "#002d72", cape: "#ffed00", hat: "#ffed00", stripe: "#ffed00" },
+      { id: "bjk", name: "BJK Formalı", style: "jersey", body: "#111827", cape: "#f8fafc", hat: "#f8fafc", stripe: "#f8fafc" },
+      { id: "ts", name: "TS Formalı", style: "jersey", body: "#632138", cape: "#38bdf8", hat: "#38bdf8", stripe: "#38bdf8" },
+      { id: "kral", name: "Kral", style: "royal", body: "#7e22ce", cape: "#f59e0b", hat: "#facc15" },
+      { id: "ninja", name: "Ninja", style: "ninja", body: "#1e293b", cape: "#020617", hat: "#ef4444" },
+      { id: "sovale", name: "Şövalye", style: "knight", body: "#94a3b8", cape: "#dc2626", hat: "#cbd5e1" },
+      { id: "buyucu", name: "Büyücü", style: "mage", body: "#4f46e5", cape: "#312e81", hat: "#c084fc" },
+      { id: "samuray", name: "Samuray", style: "samurai", body: "#991b1b", cape: "#1e293b", hat: "#f59e0b" }
     ];
 
     const WHEEL_SLICES = [
@@ -285,27 +286,54 @@
       { label: "+900 m²", area: 900 }
     ];
 
-    function buildCharacterSVG(charObj, size = 42) {
-      const weaponSvg =
-        charObj.weapon === "bow"
-          ? `<path d="M35 16 Q42 26 35 36" stroke="#fde68a" stroke-width="2.2" fill="none"/><line x1="35" y1="16" x2="35" y2="36" stroke="#fff" stroke-width="1"/>`
-          : charObj.weapon === "spear"
-          ? `<line x1="36" y1="8" x2="36" y2="44" stroke="#e2e8f0" stroke-width="2.2"/><polygon points="36,5 33,11 39,11" fill="#fde68a"/>`
-          : charObj.weapon === "staff"
-          ? `<line x1="36" y1="12" x2="36" y2="44" stroke="#fde68a" stroke-width="2.4"/><circle cx="36" cy="11" r="3" fill="#38bdf8"/>`
-          : charObj.weapon === "axe"
-          ? `<line x1="36" y1="12" x2="36" y2="42" stroke="#fde68a" stroke-width="2.2"/><path d="M36 13 L43 10 L43 19 Z" fill="#cbd5e1"/>`
-          : `<line x1="35" y1="26" x2="43" y2="14" stroke="#f8fafc" stroke-width="2.5" stroke-linecap="round"/><line x1="33" y1="22" x2="39" y2="25" stroke="#f59e0b" stroke-width="2"/>`;
+    function buildCharacterSVG(c, size = 42) {
+      let headAndGear = `<circle cx="24" cy="12" r="5.2" fill="#fde68a" stroke="#0f172a" stroke-width="1.2"/>
+        <path d="M18 10 Q24 2 30 10 Z" fill="${c.hat}"/>`;
+
+      if (c.style === "alien") {
+        headAndGear = `
+          <ellipse cx="24" cy="12" rx="6.2" ry="5.2" fill="#4ade80" stroke="#052e16" stroke-width="1.2"/>
+          <line x1="20" y1="7" x2="17" y2="2" stroke="#a3e635" stroke-width="1.8"/>
+          <line x1="28" y1="7" x2="31" y2="2" stroke="#a3e635" stroke-width="1.8"/>
+          <circle cx="21.5" cy="12" r="1.4" fill="#0f172a"/><circle cx="26.5" cy="12" r="1.4" fill="#0f172a"/>`;
+      } else if (c.style === "astro") {
+        headAndGear = `
+          <circle cx="24" cy="12" r="6.6" fill="#f8fafc" stroke="#334155" stroke-width="1.6"/>
+          <rect x="19.5" y="9" width="9" height="5.5" rx="2.5" fill="#0ea5e9"/>`;
+      } else if (c.style === "pirate") {
+        headAndGear = `
+          <circle cx="24" cy="12" r="5.2" fill="#fde68a" stroke="#0f172a" stroke-width="1.2"/>
+          <path d="M17 11 Q24 5 31 11 L33 13 L15 13 Z" fill="#0f172a"/>
+          <line x1="35" y1="26" x2="43" y2="14" stroke="#e2e8f0" stroke-width="2.4"/>`;
+      } else if (c.style === "ninja") {
+        headAndGear = `
+          <circle cx="24" cy="12" r="5.2" fill="#0f172a"/>
+          <rect x="18.5" y="9.5" width="11" height="3" fill="#ef4444"/>`;
+      } else if (c.style === "royal") {
+        headAndGear = `
+          <circle cx="24" cy="12" r="5.2" fill="#fde68a" stroke="#0f172a" stroke-width="1.2"/>
+          <polygon points="18,10 20,4 24,8 28,4 30,10" fill="#facc15"/>`;
+      }
+
+      const jerseyStripe = c.style === "jersey"
+        ? `<rect x="22.5" y="18" width="3" height="14" fill="${c.stripe || "#fff"}"/>`
+        : "";
+
+      const weaponSvg = c.style === "akinci"
+        ? `<path d="M35 16 Q42 26 35 36" stroke="#fde68a" stroke-width="2.2" fill="none"/><line x1="35" y1="16" x2="35" y2="36" stroke="#fff" stroke-width="1"/>`
+        : c.style === "yeniceri"
+        ? `<line x1="36" y1="8" x2="36" y2="44" stroke="#e2e8f0" stroke-width="2.2"/><polygon points="36,5 33,11 39,11" fill="#fde68a"/>`
+        : `<line x1="35" y1="26" x2="42" y2="15" stroke="#f8fafc" stroke-width="2.2"/>`;
 
       return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
-        <path d="M17 19 L11 35 L24 33 L35 35 L31 19 Z" fill="${charObj.cape}" opacity="0.9"/>
+        <path d="M17 19 L11 35 L24 33 L35 35 L31 19 Z" fill="${c.cape}" opacity="0.9"/>
         <line x1="21" y1="31" x2="17" y2="44" stroke="#f8fafc" stroke-width="3.2" stroke-linecap="round"/>
         <line x1="27" y1="31" x2="31" y2="44" stroke="#f8fafc" stroke-width="3.2" stroke-linecap="round"/>
-        <rect x="18" y="18" width="12" height="14" rx="4" fill="${charObj.body}" stroke="#0f172a" stroke-width="1.4"/>
+        <rect x="18" y="18" width="12" height="14" rx="4" fill="${c.body}" stroke="#0f172a" stroke-width="1.4"/>
+        ${jerseyStripe}
         <line x1="18" y1="21" x2="11" y2="28" stroke="#fde68a" stroke-width="3" stroke-linecap="round"/>
         <line x1="30" y1="21" x2="36" y2="26" stroke="#fde68a" stroke-width="3" stroke-linecap="round"/>
-        <circle cx="24" cy="12" r="5.2" fill="#fde68a" stroke="#0f172a" stroke-width="1.2"/>
-        <path d="M18 10 Q24 3 30 10 Z" fill="${charObj.hat}"/>
+        ${headAndGear}
         ${weaponSvg}
       </svg>`;
     }
@@ -374,10 +402,11 @@
 
     let state = loadState();
     let map = null, tileLayer = null, territoryLayer = null, markersLayer = null, fxMapLayer = null, watchId = null;
-    let wheelRotation = 0, wheelSpinning = false;
+    let wheelRotation = 0, wheelSpinning = false, resetInProgress = false;
     let audioCtx = null;
 
     function saveState() {
+      if (resetInProgress) return;
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
     }
 
@@ -414,475 +443,4 @@
         const el = document.createElement("div");
         el.className = "floating-gain";
         el.textContent = text;
-        fx.appendChild(el);
-        setTimeout(() => el.remove(), 1600);
-      }
-      ["todayAreaCard", "totalAreaCard", "todayDistCard"].forEach(id => {
-        const card = document.getElementById(id);
-        if (!card) return;
-        card.classList.remove("flash");
-        void card.offsetWidth;
-        card.classList.add("flash");
-        setTimeout(() => card.classList.remove("flash"), 800);
-      });
-      if (map && fxMapLayer && typeof L !== "undefined" && coords) {
-        let radius = 14;
-        const ring = L.circle(coords, {
-          radius,
-          color: state.color || "#10b981",
-          weight: 3,
-          fillColor: state.color || "#10b981",
-          fillOpacity: 0.28
-        }).addTo(fxMapLayer);
-        const timer = setInterval(() => {
-          radius += 18;
-          ring.setRadius(radius);
-          ring.setStyle({
-            opacity: Math.max(0, 1 - radius / 160),
-            fillOpacity: Math.max(0, 0.28 * (1 - radius / 160))
-          });
-          if (radius >= 160) {
-            clearInterval(timer);
-            fxMapLayer.removeLayer(ring);
-          }
-        }, 45);
-      }
-    }
-
-    function createOrganicPolygon(center, radiusMeters = 45, sides = 7, seedOffset = 0) {
-      const [lat, lng] = center;
-      const latFactor = 1 / 111320;
-      const lngFactor = 1 / (111320 * Math.cos((lat * Math.PI) / 180));
-      const pts = [];
-      for (let i = 0; i < sides; i++) {
-        const angle = (i / sides) * Math.PI * 2;
-        const jitter = 0.72 + 0.52 * Math.abs(Math.sin((i + 1) * 2.1 + seedOffset));
-        const r = radiusMeters * jitter;
-        pts.push([
-          lat + Math.sin(angle) * r * latFactor,
-          lng + Math.cos(angle) * r * lngFactor
-        ]);
-      }
-      return pts;
-    }
-
-    function buildPolygonFromTrail(points) {
-      if (points.length < 3) return null;
-      const sorted = [...points].sort((a, b) => (a[1] === b[1] ? a[0] - b[0] : a[1] - b[1]));
-      const cross = (o, a, b) => (a[1] - o[1]) * (b[0] - o[0]) - (a[0] - o[0]) * (b[1] - o[1]);
-      const lower = [];
-      for (const p of sorted) {
-        while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], p) <= 0) lower.pop();
-        lower.push(p);
-      }
-      const upper = [];
-      for (let i = sorted.length - 1; i >= 0; i--) {
-        const p = sorted[i];
-        while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], p) <= 0) upper.pop();
-        upper.push(p);
-      }
-      upper.pop();
-      lower.pop();
-      const hull = lower.concat(upper);
-      return hull.length >= 3 ? hull : null;
-    }
-
-    function polygonAreaMeters(poly) {
-      if (!poly || poly.length < 3) return 0;
-      const refLat = poly[0][0];
-      const kx = 111320 * Math.cos((refLat * Math.PI) / 180);
-      const ky = 111320;
-      let sum = 0;
-      for (let i = 0; i < poly.length; i++) {
-        const [lat1, lng1] = poly[i];
-        const [lat2, lng2] = poly[(i + 1) % poly.length];
-        sum += (lng1 * kx) * (lat2 * ky) - (lng2 * kx) * (lat1 * ky);
-      }
-      return Math.max(80, Math.round(Math.abs(sum) / 2));
-    }
-
-    function createTileLayer(mode) {
-      if (mode === "osm") {
-        return L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-          maxZoom: 19,
-          attribution: "&copy; OpenStreetMap"
-        });
-      }
-      return L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
-        maxZoom: 19,
-        attribution: "&copy; Esri"
-      });
-    }
-
-    function initMap(retryCount = 0) {
-      const mapEl = document.getElementById("map");
-      if (!mapEl) return;
-      if (typeof L === "undefined") {
-        if (retryCount < 15) setTimeout(() => initMap(retryCount + 1), 300);
-        return;
-      }
-      try {
-        map = L.map(mapEl, { zoomControl: true }).setView(state.coords, 15);
-        tileLayer = createTileLayer(state.layer).addTo(map);
-        tileLayer.on("tileerror", () => {
-          if (state.layer === "satellite") switchLayer("osm");
-        });
-        territoryLayer = L.layerGroup().addTo(map);
-        markersLayer = L.layerGroup().addTo(map);
-        fxMapLayer = L.layerGroup().addTo(map);
-
-        if ("ResizeObserver" in window) {
-          new ResizeObserver(() => map && map.invalidateSize()).observe(mapEl);
-        }
-        setTimeout(() => map && map.invalidateSize(), 250);
-        renderMapEntities();
-      } catch (err) {
-        console.error("Harita başlatma hatası:", err);
-      }
-    }
-
-    function switchLayer(mode) {
-      state.layer = mode;
-      document.getElementById("themeSelect").value = mode;
-      document.getElementById("layerBtn").textContent = mode === "satellite" ? "Katman: Uydu" : "Katman: Harita";
-      if (map && tileLayer && typeof L !== "undefined") {
-        map.removeLayer(tileLayer);
-        tileLayer = createTileLayer(mode).addTo(map);
-        map.invalidateSize();
-      }
-      saveState();
-    }
-
-    function haversineMeters(a, b) {
-      const R = 6371000;
-      const toRad = d => (d * Math.PI) / 180;
-      const dLat = toRad(b[0] - a[0]);
-      const dLng = toRad(b[1] - a[1]);
-      const x = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a[0])) * Math.cos(toRad(b[0])) * Math.sin(dLng / 2) ** 2;
-      return 2 * R * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
-    }
-
-    function addPolygonTerritory(poly, areaGain, owner = state.nick || "Sen", color = state.color || "#10b981") {
-      state.territories.push({ poly, owner, color, area: areaGain });
-      state.todayArea += areaGain;
-      state.totalArea += areaGain;
-      playConquestSound();
-      triggerGainEffect(`+${areaGain} m² Fetih!`, state.coords);
-    }
-
-    function calcPoints(entry) {
-      return Math.round(entry.area + (entry.isSelf ? state.totalDist * 2 : 0));
-    }
-
-    function renderQuests() {
-      const wheelDone = state.wheelUsedDate === todayKey();
-      const quests = [
-        { title: "Bugün 250 m yürü", done: state.todayDist >= 250, reward: "+150 m²" },
-        { title: "Bugün 1.000 m² çokgen alan kap", done: state.todayArea >= 1000, reward: "Rozet" },
-        { title: "Günlük çarkı çevir", done: wheelDone, reward: "Bonus Alan" }
-      ];
-      document.getElementById("quests").innerHTML = quests.map(q =>
-        `<div class="quest-item ${q.done ? "quest-done" : ""}"><span>${q.done ? "✓" : "•"} ${q.title}</span><strong>${q.reward}</strong></div>`
-      ).join("");
-    }
-
-    function getAnchorCoords(obj) {
-      if (Array.isArray(obj.lastKnownCoords) && obj.lastKnownCoords.length === 2) return obj.lastKnownCoords;
-      if (Array.isArray(obj.coords) && obj.coords.length === 2) return obj.coords;
-      return [41.0082, 28.9784];
-    }
-
-    function renderMapEntities() {
-      if (!map || !territoryLayer || !markersLayer || typeof L === "undefined") return;
-      territoryLayer.clearLayers();
-      markersLayer.clearLayers();
-
-      for (const p of state.peers) {
-        if (p.polygon && p.polygon.length >= 3) {
-          L.polygon(p.polygon, {
-            color: p.color || "#ef4444",
-            weight: 2.2,
-            fillColor: p.color || "#ef4444",
-            fillOpacity: 0.24
-          }).bindTooltip(`${p.nick} · ${p.area} m²`).addTo(territoryLayer);
-        }
-      }
-
-      for (const t of state.territories) {
-        if (t.poly && t.poly.length >= 3) {
-          const c = t.color || state.color || "#10b981";
-          L.polygon(t.poly, {
-            color: c,
-            weight: 2.4,
-            fillColor: c,
-            fillOpacity: 0.32
-          }).bindTooltip(`${t.owner} · ${t.area} m²`).addTo(territoryLayer);
-        }
-      }
-
-      if (state.trail.length >= 2) {
-        L.polyline(state.trail, { color: state.color || "#34d399", weight: 3, dashArray: "6 6" }).addTo(territoryLayer);
-      }
-
-      const now = Date.now();
-      const selfOnline = Boolean(state.nick) && (now - state.lastOnlineAt <= ONLINE_WINDOW_MS);
-
-      const entries = [
-        ...state.peers.map(p => ({
-          ...p,
-          isSelf: false,
-          online: now - p.lastSeen <= ONLINE_WINDOW_MS,
-          anchorCoords: getAnchorCoords(p)
-        })),
-        ...(state.nick ? [{
-          nick: state.nick,
-          charIndex: state.charIndex,
-          area: state.totalArea,
-          lastSeen: state.lastOnlineAt,
-          anchorCoords: getAnchorCoords({ lastKnownCoords: state.coords, coords: state.coords }),
-          isSelf: true,
-          online: selfOnline
-        }] : [])
-      ];
-
-      for (const e of entries) {
-        const ch = CHARS[e.charIndex] || CHARS[0];
-        if (e.online) {
-          const html = `<div class="char-pin-wrap">${buildCharacterSVG(ch, 42)}<div class="char-tag">${e.nick} · Çevrimiçi</div></div>`;
-          L.marker(e.anchorCoords, {
-            icon: L.divIcon({ html, className: "", iconSize: [96, 62], iconAnchor: [48, 52] })
-          }).addTo(markersLayer);
-        } else {
-          const html = `<div class="offline-tag">${e.nick}</div>`;
-          L.marker(e.anchorCoords, {
-            icon: L.divIcon({ html, className: "", iconSize: [84, 24], iconAnchor: [42, 12] })
-          }).addTo(markersLayer);
-        }
-      }
-
-      const sorted = entries.sort((a, b) => calcPoints(b) - calcPoints(a)).slice(0, 8);
-      document.getElementById("leaderboard").innerHTML = sorted.map((p, i) =>
-        `<div class="board-item"><span>#${i + 1} ${p.nick} · ${p.online ? "🟢 Çevrimiçi" : "⚪ Çevrimdışı"}</span><strong>${calcPoints(p)} puan (${Math.round(p.area)} m²)</strong></div>`
-      ).join("");
-    }
-
-    function renderCharModal() {
-      document.getElementById("charGrid").innerHTML = CHARS.map((c, idx) =>
-        `<button type="button" class="char-opt ${idx === state.charIndex ? "active" : ""}" data-char="${idx}">
-          ${buildCharacterSVG(c, 40)}
-          <div><strong>${c.name}</strong></div>
-        </button>`
-      ).join("");
-      document.querySelectorAll(".char-opt").forEach(btn => {
-        btn.addEventListener("click", () => {
-          state.charIndex = Number(btn.dataset.char);
-          playTone(680, 70, "sine", 0.08);
-          saveState();
-          renderUI();
-          renderCharModal();
-        });
-      });
-    }
-
-    function buildWheelLabels() {
-      const wrap = document.getElementById("wheelLabels");
-      wrap.innerHTML = WHEEL_SLICES.map((s, i) => {
-        const deg = i * 60 + 30;
-        return `<span style="transform: rotate(${deg}deg) translate(32px, -6px);">${s.label}</span>`;
-      }).join("");
-    }
-
-    function renderUI() {
-      const wheelLeft = state.wheelUsedDate === todayKey() ? 0 : 1;
-      const ch = CHARS[state.charIndex] || CHARS[0];
-      const selfOnline = Boolean(state.nick) && (Date.now() - state.lastOnlineAt <= ONLINE_WINDOW_MS);
-
-      document.getElementById("nickInput").value = state.nick;
-      document.getElementById("colorInput").value = state.color || "#10b981";
-      document.getElementById("soundBtn").textContent = state.soundOn ? "Ses: Açık" : "Ses: Kapalı";
-      document.getElementById("playerState").textContent = state.nick
-        ? `${ch.name} · ${state.nick} (${selfOnline ? "Çevrimiçi" : "Çevrimdışı"})`
-        : "Hazır değil";
-      document.getElementById("wheelText").textContent = `${wheelLeft} / 1`;
-      document.getElementById("wheelBtn").disabled = wheelLeft === 0;
-      document.getElementById("spinNowBtn").disabled = wheelLeft === 0 || wheelSpinning;
-      document.getElementById("todayDist").textContent = `${Math.round(state.todayDist)} m`;
-      document.getElementById("totalDist").textContent = `${Math.round(state.totalDist)} m`;
-      document.getElementById("todayArea").textContent = `${Math.round(state.todayArea)} m²`;
-      document.getElementById("totalArea").textContent = `${Math.round(state.totalArea)} m²`;
-      document.getElementById("statusLine").textContent =
-        `Adım AT Fetih YAP · Seri: ${state.streak} gün · ${SUPABASE_URL && SUPABASE_ANON_KEY ? "Çevrimiçi sunucu" : "Yerel mod"}`;
-      renderQuests();
-      renderMapEntities();
-    }
-
-    function startGame() {
-      const nick = document.getElementById("nickInput").value.trim() || "Fatih";
-      state.nick = nick;
-      state.color = document.getElementById("colorInput").value || "#10b981";
-      state.lastOnlineAt = Date.now();
-      if (state.lastDate !== todayKey()) {
-        state.streak += 1;
-        state.lastDate = todayKey();
-      }
-      if (state.territories.length === 0) {
-        const initialPoly = createOrganicPolygon(state.coords, 42, 7, 1.3);
-        addPolygonTerritory(initialPoly, polygonAreaMeters(initialPoly), state.nick, state.color);
-      }
-      saveState();
-      renderUI();
-
-      if ("geolocation" in navigator && watchId === null) {
-        document.getElementById("gpsStatus").textContent = "GPS: Aranıyor...";
-        watchId = navigator.geolocation.watchPosition(
-          pos => {
-            const next = [pos.coords.latitude, pos.coords.longitude];
-            const dist = haversineMeters(state.coords, next);
-            state.coords = next;
-            state.lastOnlineAt = Date.now();
-
-            if (dist >= 6 && dist < 500) {
-              state.todayDist += dist;
-              state.totalDist += dist;
-              state.trail.push(next);
-
-              if (state.trail.length >= 4) {
-                const hull = buildPolygonFromTrail(state.trail);
-                if (hull) {
-                  addPolygonTerritory(hull, polygonAreaMeters(hull), state.nick, state.color);
-                  state.trail = [next];
-                }
-              }
-            }
-            document.getElementById("gpsStatus").textContent = "GPS: Aktif";
-            if (map) {
-              map.setView(next, Math.max(map.getZoom(), 16));
-              map.invalidateSize();
-            }
-            saveState();
-            renderUI();
-          },
-          () => { document.getElementById("gpsStatus").textContent = "GPS: İzin yok"; },
-          { enableHighAccuracy: true, maximumAge: 5000 }
-        );
-      }
-    }
-
-    document.addEventListener("DOMContentLoaded", () => {
-      document.getElementById("startBtn").addEventListener("click", startGame);
-      document.getElementById("colorInput").addEventListener("input", e => {
-        state.color = e.target.value;
-        state.territories.forEach(t => { if (t.owner === state.nick) t.color = state.color; });
-        saveState();
-        renderUI();
-      });
-      document.getElementById("soundBtn").addEventListener("click", () => {
-        state.soundOn = !state.soundOn;
-        if (state.soundOn) playTone(760, 80, "sine", 0.08);
-        saveState();
-        renderUI();
-      });
-      document.getElementById("themeSelect").addEventListener("change", e => switchLayer(e.target.value));
-      document.getElementById("layerBtn").addEventListener("click", () => {
-        switchLayer(state.layer === "satellite" ? "osm" : "satellite");
-      });
-
-      document.getElementById("locateBtn").addEventListener("click", () => {
-        playTone(640, 70, "sine", 0.07);
-        if (map) {
-          map.invalidateSize();
-          map.flyTo(state.coords, 16, { duration: 0.7 });
-        }
-        if ("geolocation" in navigator) {
-          navigator.geolocation.getCurrentPosition(pos => {
-            state.coords = [pos.coords.latitude, pos.coords.longitude];
-            state.lastOnlineAt = Date.now();
-            if (map) map.flyTo(state.coords, 16, { duration: 0.7 });
-            saveState();
-            renderUI();
-          });
-        }
-      });
-
-      document.getElementById("charModalBtn").addEventListener("click", () => {
-        playTone(580, 60, "sine", 0.06);
-        renderCharModal();
-        document.getElementById("charModal").classList.add("open");
-      });
-      document.getElementById("closeCharModalBtn").addEventListener("click", () => {
-        document.getElementById("charModal").classList.remove("open");
-      });
-
-      document.getElementById("wheelBtn").addEventListener("click", () => {
-        playTone(620, 65, "sine", 0.07);
-        buildWheelLabels();
-        document.getElementById("wheelResult").textContent =
-          state.wheelUsedDate === todayKey() ? "Bugünkü çark hakkını kullandın." : "Çarkı çevir, çokgen toprak kazan!";
-        document.getElementById("wheelModal").classList.add("open");
-      });
-      document.getElementById("closeWheelModalBtn").addEventListener("click", () => {
-        if (!wheelSpinning) document.getElementById("wheelModal").classList.remove("open");
-      });
-      document.getElementById("spinNowBtn").addEventListener("click", () => {
-        if (wheelSpinning || state.wheelUsedDate === todayKey()) return;
-        wheelSpinning = true;
-        document.getElementById("spinNowBtn").disabled = true;
-
-        const winIdx = Math.floor(Math.random() * WHEEL_SLICES.length);
-        const sliceCenter = winIdx * 60 + 30;
-        const targetDeg = 360 * 5 + (360 - sliceCenter);
-        wheelRotation += targetDeg;
-        document.getElementById("wheelDisc").style.transform = `rotate(${wheelRotation}deg)`;
-
-        let ticks = 0;
-        const tickTimer = setInterval(() => {
-          playTone(900 + (ticks % 3) * 120, 35, "square", 0.03);
-          ticks++;
-          if (ticks > 22) clearInterval(tickTimer);
-        }, 135);
-
-        setTimeout(() => {
-          clearInterval(tickTimer);
-          const prize = WHEEL_SLICES[winIdx];
-          state.wheelUsedDate = todayKey();
-          state.lastOnlineAt = Date.now();
-          const radius = Math.sqrt(prize.area / Math.PI);
-          const bonusPoly = createOrganicPolygon(state.coords, radius, 8, winIdx + 2.4);
-          addPolygonTerritory(bonusPoly, prize.area, state.nick || "Fatih", state.color);
-          wheelSpinning = false;
-          document.getElementById("wheelResult").textContent = `Tebrikler! ${prize.label} çokgen bölge fethedildi!`;
-          saveState();
-          renderUI();
-        }, 3500);
-      });
-
-      document.getElementById("resetBtn").addEventListener("click", () => {
-        playTone(320, 90, "sawtooth", 0.06);
-        document.getElementById("resetModal").classList.add("open");
-      });
-      document.getElementById("cancelResetBtn").addEventListener("click", () => {
-        document.getElementById("resetModal").classList.remove("open");
-      });
-      document.getElementById("confirmResetBtn").addEventListener("click", () => {
-        if (watchId !== null && "geolocation" in navigator) {
-          navigator.geolocation.clearWatch(watchId);
-          watchId = null;
-        }
-        localStorage.removeItem(STORAGE_KEY);
-        state = defaultState();
-        saveState();
-        document.getElementById("resetModal").classList.remove("open");
-        if (map) {
-          map.setView(state.coords, 15);
-          map.invalidateSize();
-        }
-        renderUI();
-      });
-
-      setInterval(renderMapEntities, 15000);
-      initMap();
-      renderUI();
-    });
-  </script>
-</body>
-</html>
+        fx.appendCh
