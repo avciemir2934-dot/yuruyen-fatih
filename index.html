@@ -71,6 +71,8 @@
     .char-tag { background: rgba(11,17,32,0.95); color: #fff; border: 1.5px solid #10b981; border-radius: 999px; padding: 2px 7px; font-size: 11px; font-weight: 700; white-space: nowrap; }
     .offline-tag { background: rgba(15,23,42,0.92); color: #cbd5e1; border: 1px solid #64748b; border-radius: 8px; padding: 2px 7px; font-size: 11px; white-space: nowrap; }
     .admin-box { display: grid; gap: 8px; background: var(--card-2); padding: 12px; border-radius: 12px; border: 1px solid rgba(245,158,11,0.35); }
+    .admin-panel { display: none; gap: 10px; }
+    .admin-panel.open { display: grid; }
     .admin-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .mini-btn { padding: 6px 9px; font-size: 12px; border-radius: 8px; }
   </style>
@@ -177,7 +179,7 @@
         <input id="adminPinInput" type="password" placeholder="Admin PIN" />
         <button id="adminLoginBtn" class="btn-gold" type="button">Giriş Yap</button>
       </div>
-      <div id="adminPanelView" style="display:none; display:grid; gap:10px;">
+      <div id="adminPanelView" class="admin-panel">
         <div class="admin-box">
           <div class="pill" id="adminSummary"></div>
           <div class="admin-grid">
@@ -200,7 +202,7 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    const STORAGE_KEY = "yuruyen_fatih_state_v15";
+    const STORAGE_KEY = "yuruyen_fatih_state_v16";
     const ADMIN_PIN = "1453";
     const ONLINE_WINDOW_MS = 2 * 60 * 1000;
 
@@ -270,4 +272,4 @@
       trail: [], territories: [], adminUnlocked: false,
       hiddenPeers: [], hiddenOwners: [],
       peers: [
-        { nick: "Beyazıt", charIndex: 2, color: "#ef4444", area: 4200, lastSeen: Date.now() - 25 * 60 * 1000, coords: [41.0102, 28.9745], polygon: [[41.0094,28.9734],[41.0109,28.9732],[41.0
+        { nick: "Beyazıt", charIndex: 2, color: "#ef4444", area: 4200, lastSeen: Date.now() - 25 * 60 * 1000, coords: [41.0102,
