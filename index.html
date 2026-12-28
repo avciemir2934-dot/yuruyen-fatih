@@ -3,285 +3,354 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="YÜRİYEN FATİH — Adım at, gerçek haritada bölgeleri fethet, çark çevir ve Padişah Sıralaması'nda yüksel." />
-  <meta property="og:title" content="YÜRİYEN FATİH" />
-  <meta property="og:description" content="Adım at, gerçek haritada bölgeleri fethet, çark çevir ve Padişah Sıralaması'nda yüksel." />
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://avciemir2934-dot.github.io/yuruyen-fatih/" />
   <title>YÜRİYEN FATİH</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
-    :root { --bg:#0f172a; --surface:#1e293b; --soft:#273549; --border:rgba(148,163,184,.22); --text:#f8fafc; --muted:#94a3b8; --accent:#10b981; }
-    body.acik-tema { --bg:#f1f5f9; --surface:#fff; --soft:#e2e8f0; --border:rgba(15,23,42,.14); --text:#0f172a; --muted:#475569; }
-    body.uydu-tema { --bg:#07131f; --surface:rgba(15,23,42,.92); --soft:#13263a; --border:rgba(56,189,248,.35); --text:#f8fafc; --muted:#bae6fd; }
-    * { box-sizing:border-box; }
-    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); }
-    .app { max-width:960px; margin:0 auto; padding:12px; display:grid; gap:12px; }
-    .card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:14px; display:grid; gap:8px; }
-    .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:space-between; }
-    .brand { display:flex; gap:12px; align-items:center; }
-    .logo { width:56px; height:56px; border-radius:18px; display:grid; place-items:center; overflow:hidden; flex-shrink:0; }
-    button, select { background:var(--soft); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:8px 12px; font-weight:700; cursor:pointer; touch-action:manipulation; }
-    .danger { background:rgba(239,68,68,.18); border-color:rgba(239,68,68,.5); color:#fecaca; }
-    .danger-solid { background:#dc2626; color:#fff; border:0; padding:12px 16px; width:100%; }
-    .primary { background:linear-gradient(135deg,#10b981,#059669); color:#fff; border:0; padding:12px 16px; width:100%; }
-    input[type="text"] { flex:1; min-width:170px; background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:12px; padding:10px 12px; }
-    .chars { display:grid; grid-template-columns:repeat(auto-fill,minmax(165px,1fr)); gap:8px; max-height:310px; overflow-y:auto; padding-right:2px; }
-    .char { display:flex; gap:10px; align-items:center; text-align:left; }
-    .char.active { border-color:var(--accent); background:rgba(16,185,129,.16); }
-    .avatar { width:40px; height:46px; border-radius:11px; display:flex; align-items:center; justify-content:center; flex-shrink:0; overflow:hidden; }
-    .stats { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
-    @media (min-width:640px) { .stats { grid-template-columns:repeat(3,1fr); } }
-    @media (min-width:900px) { .stats { grid-template-columns:repeat(6,1fr); } }
-    .sub-stat { font-size:11px; color:var(--muted); }
-    .map-shell { position:relative; border-radius:18px; overflow:hidden; border:1px solid var(--border); height:420px; min-height:360px; background:#0b2538; }
-    #fallbackCanvas, #leafletMap { position:absolute; inset:0; width:100%; height:100%; display:block; }
-    #fallbackCanvas { z-index:2; cursor:grab; touch-action:none; }
-    #fallbackCanvas.dragging { cursor:grabbing; }
-    #leafletMap { z-index:1; opacity:0; transition:opacity .25s ease; }
-    #leafletMap.ready { z-index:3; opacity:1; }
-    .hud { position:absolute; inset:0; z-index:1000; pointer-events:none; padding:12px; display:flex; flex-direction:column; justify-content:space-between; }
-    .hud-top { display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; align-items:center; }
-    .badge { background:rgba(15,23,42,.92); color:#fff; border:1px solid rgba(255,255,255,.18); padding:6px 12px; border-radius:999px; font-size:12px; font-weight:700; pointer-events:auto; }
-    .fabs { display:flex; gap:8px; justify-content:flex-end; pointer-events:auto; flex-wrap:wrap; align-items:center; }
-    .fabs button { background:rgba(15,23,42,.95); color:#fff; border-color:rgba(255,255,255,.24); font-size:12px; padding:8px 11px; }
-    .grid2 { display:grid; gap:12px; }
-    @media (min-width:720px) { .grid2 { grid-template-columns:1fr 1fr; } }
-    .item { display:flex; justify-content:space-between; align-items:center; background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:9px 12px; font-size:14px; }
-    .modal { position:fixed; inset:0; background:rgba(2,6,23,.82); display:none; place-items:center; padding:16px; z-index:3000; }
-    .modal.open { display:grid; }
-    .box { background:var(--surface); border:1px solid var(--border); border-radius:20px; padding:20px; width:100%; max-width:360px; text-align:center; display:grid; gap:12px; }
-    .wheel-wrap { position:relative; width:220px; height:220px; margin:0 auto; }
-    .wheel-pointer { position:absolute; top:-8px; left:50%; transform:translateX(-50%); width:0; height:0; border-left:10px solid transparent; border-right:10px solid transparent; border-top:16px solid #fff; z-index:5; }
-    .wheel { position:relative; width:220px; height:220px; border-radius:50%; border:6px solid #f59e0b; display:grid; place-items:center; background:conic-gradient(#10b981 0 72deg,#0284c7 72deg 144deg,#8b5cf6 144deg 216deg,#f59e0b 216deg 288deg,#ef4444 288deg 360deg); transition:transform 2.2s cubic-bezier(.15,.85,.2,1); }
-    .wheel-label { position:absolute; left:50%; top:50%; font-size:11px; font-weight:800; color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.9); white-space:nowrap; pointer-events:none; }
-    .wheel-core { position:relative; z-index:2; width:88px; height:88px; border-radius:50%; background:var(--bg); border:2px solid rgba(255,255,255,.15); display:grid; place-items:center; font-weight:800; font-size:15px; }
-    .leaflet-marker-icon.yf-pin-wrap, .leaflet-marker-icon.yf-poi-wrap { background:transparent !important; border:0 !important; overflow:visible !important; }
-    .poi-chip { display:inline-flex; align-items:center; gap:4px; padding:2px 7px; border-radius:999px; background:rgba(15,23,42,.92); color:#fff; border:1px solid rgba(255,255,255,.24); font-size:11px; font-weight:700; white-space:nowrap; box-shadow:0 3px 10px rgba(0,0,0,.45); }
-    .player-pin { position:relative; width:64px; height:74px; border-radius:20px; display:flex; align-items:center; justify-content:center; border:3px solid #fff; box-shadow:0 8px 22px rgba(0,0,0,.62); overflow:visible; }
-    .fx-tag { position:absolute; top:-20px; left:50%; transform:translateX(-50%); background:rgba(15,23,42,.95); color:#fff; border:1px solid rgba(255,255,255,.26); border-radius:999px; padding:1px 8px; font-size:11px; font-weight:800; white-space:nowrap; }
-    .gizli { display:none; }
+    :root {
+      --bg: #0b1120;
+      --card: #131c31;
+      --card-2: #1a2540;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #10b981;
+      --danger: #ef4444;
+      --gold: #f59e0b;
+      --border: rgba(255,255,255,0.12);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 12px;
+    }
+    .app { max-width: 920px; margin: 0 auto; display: grid; gap: 12px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+    .controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+    button, input, select {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 14px;
+    }
+    button { cursor: pointer; font-weight: 600; }
+    .btn-primary { background: var(--accent); color: #052e16; border: none; width: 100%; margin-top: 8px; }
+    .btn-danger { background: rgba(239,68,68,0.18); border-color: rgba(239,68,68,0.45); }
+    .start-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 10px; }
+    .flag { width: 52px; border-radius: 10px; background: linear-gradient(#e30a17 0 100%); border: 2px solid #fff; }
+    .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .stat { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
+    .stat small { color: var(--muted); display: block; font-size: 11px; letter-spacing: 0.04em; }
+    .stat strong { display: block; font-size: 20px; margin-top: 4px; }
+    .map-wrap { padding: 0; overflow: hidden; }
+    .map-bar { display: flex; justify-content: space-between; gap: 8px; padding: 10px 12px; background: var(--card-2); border-bottom: 1px solid var(--border); }
+    #map { width: 100%; height: 420px; min-height: 320px; background: #0f172a; }
+    .pill { font-size: 12px; color: var(--muted); }
+    .board { display: grid; gap: 6px; margin-top: 8px; }
+    .board-item { display: flex; justify-content: space-between; padding: 8px 10px; border-radius: 10px; background: var(--card-2); font-size: 13px; }
   </style>
 </head>
 <body>
   <div class="app">
-    <header class="card">
+    <div class="card">
       <div class="row">
-        <div class="brand">
-          <div class="logo">
-            <svg width="56" height="56" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Yürüyen Fatih Yürüme Logosu">
-              <defs>
-                <linearGradient id="yfLogoWalkBg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#0f172a"/>
-                  <stop offset="100%" stop-color="#064e3b"/>
-                </linearGradient>
-                <linearGradient id="yfLogoTrail" x1="12" y1="52" x2="54" y2="52" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#38bdf8"/>
-                  <stop offset="60%" stop-color="#10b981"/>
-                  <stop offset="100%" stop-color="#fbbf24"/>
-                </linearGradient>
-              </defs>
-              <rect x="4" y="4" width="56" height="56" rx="18" fill="url(#yfLogoWalkBg)" stroke="#34d399" stroke-opacity="0.5" stroke-width="2"/>
-              <path d="M11 22 H19" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round" opacity="0.75"/>
-              <path d="M9 29 H16" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" opacity="0.6"/>
-              <circle cx="35" cy="15" r="5" fill="#fde68a"/>
-              <path d="M31.5 11.5 L32.6 7.5 H38.4 L39.5 11.5 Z" fill="#dc2626"/>
-              <path d="M34 21 L29 33 L21 44" stroke="#f8fafc" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M30 32 L42 39 L45 48" stroke="#10b981" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M33 23 L42 29 L48 26" stroke="#fbbf24" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M32 23 L24 28" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/>
-              <path d="M12 53 Q32 48 52 53" stroke="url(#yfLogoTrail)" stroke-width="3.2" stroke-linecap="round"/>
-              <circle cx="52" cy="53" r="3" fill="#fbbf24"/>
-            </svg>
-          </div>
-          <div>
-            <h1 style="margin:0;font-size:20px;">YÜRİYEN FATİH</h1>
-            <small id="seriBilgi" style="color:var(--muted);">Adım AT Fetih YAP · Seri: 0 gün · Çevrimdışı mod</small>
-          </div>
+        <div>
+          <strong>YÜRİYEN FATİH</strong>
+          <div class="pill" id="statusLine">Adım AT Fetih YAP · Seri: 0 gün · <span id="modeLabel">Çevrimdışı mod</span></div>
         </div>
-        <div class="row">
-          <button type="button" id="sesBtn">Ses: Açık</button>
-          <select id="temaSelect" aria-label="Tema">
-            <option value="uydu">Tema: Uydu</option>
-            <option value="koyu">Tema: Koyu</option>
-            <option value="acik">Tema: Açık</option>
-          </select>
-          <button type="button" id="ayarBtn">Karakter / Ayar</button>
-          <button type="button" class="danger" id="sifirlaBtn">Tümünü Sıfırla</button>
-        </div>
+        <span class="pill" id="gpsStatus">GPS: Bekleniyor</span>
       </div>
-    </header>
-
-    <section class="card" id="kurulum">
-      <div class="row">
-        <input id="nickInput" type="text" maxlength="16" placeholder="Oyuncu adını yaz (ör. Fatih)" />
-        <input id="renkInput" type="color" value="#d92626" />
+      <div class="controls">
+        <button id="soundBtn" type="button">Ses: Açık</button>
+        <select id="themeSelect">
+          <option value="satellite" selected>Tema: Uydu</option>
+          <option value="osm">Tema: Harita</option>
+        </select>
+        <button id="charBtn" type="button">Karakter: Fatih</button>
+        <button id="resetBtn" class="btn-danger" type="button">Tümünü Sıfırla</button>
       </div>
-      <div class="chars" id="chars"></div>
-      <button type="button" class="primary" id="baslatBtn">Adım AT Fetih YAP — Oyuna Başla & Konumu Aç</button>
-    </section>
+      <div class="start-row">
+        <input id="nickInput" type="text" placeholder="Oyuncu adını yaz (ör. Fatih)" maxlength="24" />
+        <div class="flag" title="Türkiye"></div>
+      </div>
+      <button id="startBtn" class="btn-primary" type="button">Adım AT Fetih YAP - Oyuna Başla &amp; Konumu Aç</button>
+    </div>
 
     <div class="stats">
-      <div class="card"><small style="color:var(--muted);">OYUNCU</small><strong id="oyuncuVal">Hazır değil</strong></div>
-      <div class="card"><small style="color:var(--muted);">ÇARK HAKKI</small><strong id="carkHakVal">1 / 1</strong><span class="sub-stat">Günlük</span></div>
-      <div class="card"><small style="color:var(--muted);">BUGÜN MESAFE</small><strong id="bugunMesafeVal">0 m</strong><span class="sub-stat">Günlük sayaç</span></div>
-      <div class="card"><small style="color:var(--muted);">TOPLAM ALAN</small><strong id="alanVal">0 m²</strong><span class="sub-stat">Tüm topraklar</span></div>
-      <div class="card"><small style="color:var(--muted);">BUGÜN ALAN</small><strong id="bugunAlanVal">0 m²</strong><span class="sub-stat">Bugün alınan</span></div>
-      <div class="card"><small style="color:var(--muted);">TOPLAM MESAFE</small><strong id="mesafeVal">0 m</strong><span class="sub-stat">Tüm zamanlar</span></div>
+      <div class="stat"><small>OYUNCU</small><strong id="playerState">Hazır değil</strong></div>
+      <div class="stat"><small>ÇARK HAKKI</small><strong id="wheelText">1 / 1</strong><small>Günlük</small></div>
+      <div class="stat"><small>BUGÜN MESAFE</small><strong id="todayDist">0 m</strong><small>Günlük sayaç</small></div>
+      <div class="stat"><small>TOPLAM ALAN</small><strong id="totalArea">0 m²</strong><small>Tüm topraklar</small></div>
+      <div class="stat"><small>BUGÜN ALAN</small><strong id="todayArea">0 m²</strong><small>Bugün alınan</small></div>
+      <div class="stat"><small>TOPLAM MESAFE</small><strong id="totalDist">0 m</strong><small>Tüm zamanlar</small></div>
     </div>
 
-    <div class="map-shell" id="mapShell">
-      <canvas id="fallbackCanvas" width="960" height="420"></canvas>
-      <div id="leafletMap"></div>
-      <div class="hud">
-        <div class="hud-top">
-          <span class="badge" id="durumBadge">Fetih Haritası</span>
-          <span class="badge" id="katmanBadge">Katman: Uydu</span>
-        </div>
-        <div class="fabs">
-          <button type="button" id="zoomInBtn">+</button>
-          <button type="button" id="zoomOutBtn">-</button>
-          <button type="button" id="carkAcBtn">🎡 Çarkı Çevir</button>
-          <button type="button" id="konumBtn">📍 Konumuma Dön</button>
+    <div class="card map-wrap">
+      <div class="map-bar">
+        <strong>Fetih Haritası</strong>
+        <div class="row">
+          <button id="wheelBtn" type="button">Çark Çevir</button>
+          <button id="layerBtn" type="button">Katman: Uydu</button>
         </div>
       </div>
+      <div id="map"></div>
     </div>
 
-    <div class="grid2">
-      <section class="card"><strong>Günlük Görevler</strong><div id="gorevler"></div></section>
-      <section class="card"><strong>Padişah Sıralaması</strong><div id="siralama"></div></section>
-    </div>
-  </div>
-
-  <div class="modal" id="carkModal">
-    <div class="box">
-      <strong>Checkpoint Fetih Çarkı</strong>
-      <div class="wheel-wrap">
-        <div class="wheel-pointer"></div>
-        <div class="wheel" id="carkWheel">
-          <div class="wheel-core" id="carkSonuc">Hazır</div>
-        </div>
-      </div>
-      <button type="button" class="primary" id="carkCevirBtn">Çarkı Çevir</button>
-      <button type="button" id="carkKapatBtn">Kapat</button>
+    <div class="card">
+      <strong>Padişah Sıralaması (2 dk aktiflik kuralı)</strong>
+      <div class="board" id="leaderboard"></div>
     </div>
   </div>
 
-  <div class="modal" id="sifirlaModal">
-    <div class="box">
-      <strong style="font-size:18px;color:#fca5a5;">⚠️ Tüm Topraklarınız Sıfırlanacak</strong>
-      <p style="margin:0;font-size:14px;color:var(--muted);line-height:1.5;">
-        Fethettiğiniz tüm bölgeler, toplam ve günlük mesafeniz ile seriniz kalıcı olarak silinecek. Onaylıyor musunuz?
-      </p>
-      <button type="button" class="danger-solid" id="sifirlaOnayBtn">Evet, Tümünü Sıfırla</button>
-      <button type="button" id="sifirlaVazgecBtn">Vazgeç</button>
-    </div>
-  </div>
-
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    (function () {
-      const SUPABASE_URL = "https://SENIN-PROJE.supabase.co";
-      const SUPABASE_ANON_KEY = "SENIN-ANON-KEY";
-      const AKTIF_SURE_MS = 2 * 60 * 1000;
+    // İstersen kendi Supabase bilgilerini buraya gir:
+    const SUPABASE_URL = "";
+    const SUPABASE_ANON_KEY = "";
 
-      const KARAKTERLER = [
-        { id:"gs", ad:"GS Formalı Adam", renk:"#d92626" },
-        { id:"fb", ad:"FB Formalı Adam", renk:"#102a71" },
-        { id:"bjk", ad:"BJK Formalı Adam", renk:"#111111" },
-        { id:"ts", ad:"TS Formalı Adam", renk:"#7f1d1d" },
-        { id:"fatih", ad:"Fatih Sultan Mehmet", renk:"#b91c1c" },
-        { id:"kanuni", ad:"Kanuni Sultan Süleyman", renk:"#047857" },
-        { id:"yeniceri", ad:"Yeniçeri", renk:"#dc2626" },
-        { id:"okcu", ad:"Akıncı", renk:"#0284c7" },
-        { id:"sovalye", ad:"Şövalye", renk:"#64748b" },
-        { id:"ninja", ad:"Ninja", renk:"#334155" },
-        { id:"gezgin", ad:"Gezgin", renk:"#10b981" },
-        { id:"viking", ad:"Viking", renk:"#92400e" },
-        { id:"samuray", ad:"Samuray", renk:"#991b1b" },
-        { id:"astronot", ad:"Astronot", renk:"#2563eb" },
-        { id:"siber", ad:"Siber Koşucu", renk:"#7c3aed" }
+    const STORAGE_KEY = "yuruyen_fatih_state_v1";
+    const ACTIVE_WINDOW_MS = 2 * 60 * 1000;
+    const CHARS = ["Fatih", "Akıncı", "Yeniçeri", "Mimar"];
+
+    const defaultState = () => ({
+      nick: "",
+      charIndex: 0,
+      soundOn: true,
+      layer: "satellite",
+      wheelUsedDate: "",
+      todayDist: 0,
+      totalDist: 0,
+      todayArea: 0,
+      totalArea: 0,
+      streak: 0,
+      lastDate: "",
+      coords: [41.0082, 28.9784],
+      territories: [],
+      peers: [
+        { nick: "Beyazıt", area: 4200, lastSeen: Date.now() - 15 * 60 * 1000, coords: [41.012, 28.965] },
+        { nick: "Orhan", area: 2850, lastSeen: Date.now() - 90 * 1000, coords: [41.018, 28.985] }
+      ]
+    });
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? { ...defaultState(), ...JSON.parse(raw) } : defaultState();
+      } catch {
+        return defaultState();
+      }
+    }
+
+    let state = loadState();
+    let map, tileLayer, territoryLayer, markersLayer, watchId = null;
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    function todayKey() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function beep(freq = 620, ms = 90) {
+      if (!state.soundOn) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        osc.frequency.value = freq;
+        osc.connect(ctx.destination);
+        osc.start();
+        setTimeout(() => { osc.stop(); ctx.close(); }, ms);
+      } catch {}
+    }
+
+    function createTileLayer(mode) {
+      if (mode === "osm") {
+        return L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          maxZoom: 19,
+          attribution: "&copy; OpenStreetMap"
+        });
+      }
+      return L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+        maxZoom: 19,
+        attribution: "&copy; Esri"
+      });
+    }
+
+    function initMap() {
+      try {
+        map = L.map("map", { zoomControl: true }).setView(state.coords, 14);
+        tileLayer = createTileLayer(state.layer).addTo(map);
+        tileLayer.on("tileerror", () => {
+          if (state.layer === "satellite") {
+            state.layer = "osm";
+            switchLayer("osm");
+          }
+        });
+        territoryLayer = L.layerGroup().addTo(map);
+        markersLayer = L.layerGroup().addTo(map);
+        setTimeout(() => map && map.invalidateSize(), 150);
+        renderMapEntities();
+      } catch (e) {
+        document.getElementById("gpsStatus").textContent = "Harita fallback";
+      }
+    }
+
+    function switchLayer(mode) {
+      state.layer = mode;
+      document.getElementById("themeSelect").value = mode;
+      document.getElementById("layerBtn").textContent = mode === "satellite" ? "Katman: Uydu" : "Katman: Harita";
+      if (map && tileLayer) {
+        map.removeLayer(tileLayer);
+        tileLayer = createTileLayer(mode).addTo(map);
+      }
+      saveState();
+    }
+
+    function haversineMeters(a, b) {
+      const R = 6371000;
+      const toRad = d => (d * Math.PI) / 180;
+      const dLat = toRad(b[0] - a[0]);
+      const dLng = toRad(b[1] - a[1]);
+      const x = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a[0])) * Math.cos(toRad(b[0])) * Math.sin(dLng / 2) ** 2;
+      return 2 * R * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
+    }
+
+    function addTerritoryAt(coords, areaGain, owner = state.nick || "Sen", color = "#10b981") {
+      const [lat, lng] = coords;
+      const d = 0.00075;
+      const poly = [
+        [lat - d, lng - d * 1.3],
+        [lat - d, lng + d * 1.3],
+        [lat + d, lng + d * 1.3],
+        [lat + d, lng - d * 1.3]
       ];
-      const CARK_ODULLERI = [120, 250, 450, 750, 1200];
-      const MERKEZ = [41.0082, 28.9784];
-      const read = (k, f) => { try { return JSON.parse(localStorage.getItem(k) || "null") ?? f; } catch (_) { return f; } };
-      const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
-      const bugun = new Date().toISOString().slice(0, 10);
+      state.territories.push({ poly, owner, color, area: areaGain });
+      state.todayArea += areaGain;
+      state.totalArea += areaGain;
+    }
 
-      function karakterSvg(id, anaRenk, size) {
-        const w = size || 36;
-        const h = Math.round(w * 1.18);
-        const detay = {
-          gs: { govde: "#d92626", serit: "#facc15", baslik: "none" },
-          fb: { govde: "#102a71", serit: "#facc15", baslik: "none" },
-          bjk: { govde: "#111827", serit: "#ffffff", baslik: "none" },
-          ts: { govde: "#7f1d1d", serit: "#38bdf8", baslik: "none" },
-          fatih: { govde: "#991b1b", serit: "#fbbf24", baslik: "fes_fsm" },
-          kanuni: { govde: "#065f46", serit: "#fbbf24", baslik: "kavuk_kanuni" },
-          yeniceri: { govde: "#dc2626", serit: "#fef3c7", baslik: "bork" },
-          okcu: { govde: "#0284c7", serit: "#e0f2fe", baslik: "baslik" },
-          sovalye: { govde: "#64748b", serit: "#cbd5e1", baslik: "kask" },
-          ninja: { govde: "#1e293b", serit: "#ef4444", baslik: "maske" },
-          gezgin: { govde: "#10b981", serit: "#fef3c7", baslik: "sapka" },
-          viking: { govde: "#78350f", serit: "#fde68a", baslik: "boynuz" },
-          samuray: { govde: "#991b1b", serit: "#111827", baslik: "kabuto" },
-          astronot: { govde: "#e2e8f0", serit: "#3b82f6", baslik: "vizor" },
-          siber: { govde: "#4c1d95", serit: "#22d3ee", baslik: "siber_vizor" }
-        }[id] || { govde: anaRenk || "#d92626", serit: "#fde68a", baslik: "none" };
+    function renderMapEntities() {
+      if (!map || !territoryLayer || !markersLayer) return;
+      territoryLayer.clearLayers();
+      markersLayer.clearLayers();
 
-        const baslikSvg = detay.baslik === "fes_fsm"
-          ? `<path d="M13 12 L14.5 4.5 H25.5 L27 12 Z" fill="#dc2626" stroke="#0f172a" stroke-width="1.2"/><path d="M25.5 5.5 L30 9.5" stroke="#fbbf24" stroke-width="1.6" stroke-linecap="round"/><path d="M13.5 11.5 H26.5" stroke="#fbbf24" stroke-width="1.6"/>`
-          : detay.baslik === "kavuk_kanuni"
-            ? `<path d="M12 12 Q20 -2 28 12 Z" fill="#fbbf24" stroke="#0f172a" stroke-width="1.2"/><path d="M13 10 H27" stroke="#065f46" stroke-width="2"/><circle cx="20" cy="5.5" r="1.7" fill="#10b981"/>`
-            : "";
-
-        return `<svg width="${w}" height="${h}" viewBox="0 0 40 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <ellipse cx="20" cy="45" rx="9" ry="2.4" fill="rgba(0,0,0,.35)"/>
-          <path d="M16 32 L13 43" stroke="#0f172a" stroke-width="4.2" stroke-linecap="round"/>
-          <path d="M24 32 L27 43" stroke="#0f172a" stroke-width="4.2" stroke-linecap="round"/>
-          <path d="M13 21 L7 31" stroke="${detay.govde}" stroke-width="3.6" stroke-linecap="round"/>
-          <path d="M27 21 L33 30" stroke="${detay.govde}" stroke-width="3.6" stroke-linecap="round"/>
-          <rect x="13" y="19" width="14" height="14" rx="4" fill="${detay.govde}" stroke="#0f172a" stroke-width="1.5"/>
-          <line x1="20" y1="19" x2="20" y2="33" stroke="${detay.serit}" stroke-width="2.4"/>
-          <circle cx="20" cy="13" r="6.2" fill="#fde68a" stroke="#0f172a" stroke-width="1.5"/>
-          <circle cx="17.8" cy="13.2" r="1.1" fill="#0f172a"/>
-          <circle cx="22.2" cy="13.2" r="1.1" fill="#0f172a"/>
-          ${baslikSvg}
-        </svg>`;
+      for (const t of state.territories) {
+        L.polygon(t.poly, {
+          color: t.color,
+          weight: 2,
+          fillColor: t.color,
+          fillOpacity: 0.28
+        }).bindTooltip(`${t.owner} · ${t.area} m²`).addTo(territoryLayer);
       }
 
-      let profil = read("yf_profil_v1", { nick:"", renk:"#d92626", karakterId:"fatih", sesAcik:true, tema:"uydu" });
-      let rota = read("yf_rota_v2", { coords:[], mesafe:0, bugunTarih:bugun, bugunMesafe:0, sonKonum:MERKEZ });
-      if (rota.bugunTarih !== bugun) { rota.bugunTarih = bugun; rota.bugunMesafe = 0; write("yf_rota_v2", rota); }
-      let alanlar = read("yf_dunya_alanlari_v1", []);
-      if (!Array.isArray(alanlar)) alanlar = [];
-      let onlinePlayers = [];
-      let onlineConnected = false;
-      let onlineUserId = null;
-      let heartbeatTimer = null;
+      const now = Date.now();
+      const entries = [
+        ...state.peers.map(p => ({ ...p, isSelf: false, active: now - p.lastSeen <= ACTIVE_WINDOW_MS })),
+        ...(state.nick ? [{ nick: state.nick, area: state.totalArea, lastSeen: now, coords: state.coords, isSelf: true, active: true }] : [])
+      ];
 
-      const sb = (window.supabase && SUPABASE_URL.includes("supabase.co") && !SUPABASE_URL.includes("SENIN-PROJE"))
-        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-        : null;
+      for (const e of entries) {
+        const html = e.active
+          ? `<div style="background:#10b981;color:#052e16;padding:3px 7px;border-radius:999px;font-weight:700;font-size:11px;white-space:nowrap;">${CHARS[state.charIndex]} · ${e.nick}</div>`
+          : `<div style="background:rgba(15,23,42,0.85);color:#e2e8f0;border:1px solid #64748b;padding:2px 6px;border-radius:8px;font-size:11px;white-space:nowrap;">${e.nick}</div>`;
+        L.marker(e.coords, { icon: L.divIcon({ html, className: "", iconSize: [90, 24] }) }).addTo(markersLayer);
+      }
 
-      let seri = read("yf_seri_v1", { gun:0, sonTarih:"", carkTarih:"", carkKullanildi:false });
-      if (seri.carkTarih !== bugun) { seri.carkTarih = bugun; seri.carkKullanildi = false; write("yf_seri_v1", seri); }
+      const board = document.getElementById("leaderboard");
+      const sorted = entries.sort((a, b) => b.area - a.area).slice(0, 6);
+      board.innerHTML = sorted.map((p, i) =>
+        `<div class="board-item"><span>#${i + 1} ${p.nick} ${p.active ? "🟢 Aktif" : "⚪ Pasif"}</span><strong>${Math.round(p.area)} m²</strong></div>`
+      ).join("");
+    }
 
-      let secili = KARAKTERLER.find(k => k.id === profil.karakterId) || KARAKTERLER[4];
-      const nickInput = document.getElementById("nickInput");
-      const renkInput = document.getElementById("renkInput");
-      const temaSelect = document.getElementById("temaSelect");
-      const canvas = document.getElementById("fallbackCanvas");
-      const leafletEl = document.getElementById("leafletMap");
-      const durumBadge = document.getElementById("durumBadge");
-      nickInput.value = profil.nick || "";
-      renkInput.value = profil.renk || secili.renk;
-      temaSelect.value = profil.tema || "uydu";
+    function renderUI() {
+      const wheelLeft = state.wheelUsedDate === todayKey() ? 0 : 1;
+      document.getElementById("nickInput").value = state.nick;
+      document.getElementById("soundBtn").textContent = state.soundOn ? "Ses: Açık" : "Ses: Kapalı";
+      document.getElementById("charBtn").textContent = `Karakter: ${CHARS[state.charIndex]}`;
+      document.getElementById("playerState").textContent = state.nick ? `${state.nick} (Aktif)` : "Hazır değil";
+      document.getElementById("wheelText").textContent = `${wheelLeft} / 1`;
+      document.getElementById("wheelBtn").disabled = wheelLeft === 0;
+      document.getElementById("todayDist").textContent = `${Math.round(state.todayDist)} m`;
+      document.getElementById("totalDist").textContent = `${Math.round(state.totalDist)} m`;
+      document.getElementById("todayArea").textContent = `${Math.round(state.todayArea)} m²`;
+      document.getElementById("totalArea").textContent = `${Math.round(state.totalArea)} m²`;
+      document.getElementById("statusLine").innerHTML =
+        `Adım AT Fetih YAP · Seri: ${state.streak} gün · <span id="modeLabel">${SUPABASE_URL && SUPABASE_ANON_KEY ? "Çevrimiçi" : "Çevrimdışı mod"}</span>`;
+      switchLayer(state.layer);
+      renderMapEntities();
+    }
 
-      let sonHareketZamani = 0, geciciEfekt = null, geciciEfektTimer = null, zoomSeviye = 1;
-      let panX = 0, panY = 0, dragging = false, dragStartX = 0, dragStartY = 0;
-      let map = null, tileLayer = null, labelLayer = null, polyGroup = null, markerGroup = null, poiGroup = null, tileLoaded = false, activeTema = "";
-      let gercekYerler = [], sonPoiKey = "";
+    function startGame() {
+      const nick = document.getElementById("nickInput").value.trim() || "Fatih";
+      state.nick = nick;
+      if (state.lastDate !== todayKey()) {
+        state.streak += 1;
+        state.lastDate = todayKey();
+      }
+      if (state.territories.length === 0) {
+        addTerritoryAt(state.coords, 250, state.nick, "#10b981");
+      }
+      beep(740, 100);
+      saveState();
+      renderUI();
 
-      const aktifNick = () => (nickInput.value || profil
+      if ("geolocation" in navigator && watchId === null) {
+        document.getElementById("gpsStatus").textContent = "GPS: Aranıyor...";
+        watchId = navigator.geolocation.watchPosition(
+          pos => {
+            const next = [pos.coords.latitude, pos.coords.longitude];
+            const dist = haversineMeters(state.coords, next);
+            state.coords = next;
+            if (dist >= 8 && dist < 500) {
+              state.todayDist += dist;
+              state.totalDist += dist;
+              addTerritoryAt(next, Math.round(dist * 3.5), state.nick, "#10b981");
+              beep(880, 70);
+            }
+            document.getElementById("gpsStatus").textContent = "GPS: Aktif";
+            map && map.setView(next, Math.max(map.getZoom(), 15));
+            saveState();
+            renderUI();
+          },
+          () => { document.getElementById("gpsStatus").textContent = "GPS: İzin yok"; },
+          { enableHighAccuracy: true, maximumAge: 5000 }
+        );
+      }
+    }
+
+    document.getElementById("startBtn").addEventListener("click", startGame);
+    document.getElementById("soundBtn").addEventListener("click", () => { state.soundOn = !state.soundOn; saveState(); renderUI(); });
+    document.getElementById("charBtn").addEventListener("click", () => { state.charIndex = (state.charIndex + 1) % CHARS.length; saveState(); renderUI(); });
+    document.getElementById("themeSelect").addEventListener("change", e => switchLayer(e.target.value));
+    document.getElementById("layerBtn").addEventListener("click", () => switchLayer(state.layer === "satellite" ? "osm" : "satellite"));
+    document.getElementById("wheelBtn").addEventListener("click", () => {
+      if (state.wheelUsedDate === todayKey()) return;
+      state.wheelUsedDate = todayKey();
+      const bonus = [250, 500, 750, 1200][Math.floor(Math.random() * 4)];
+      addTerritoryAt(state.coords, bonus, state.nick || "Sen", "#f59e0b");
+      beep(980, 140);
+      saveState();
+      renderUI();
+    });
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      state = defaultState();
+      saveState();
+      renderUI();
+    });
+
+    initMap();
+    renderUI();
+  </script>
+</body>
+</html>
