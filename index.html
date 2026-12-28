@@ -39,57 +39,94 @@
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 11px 12px;
+      padding: 10px 12px;
       font-size: 14px;
     }
     button { cursor: pointer; font-weight: 600; }
-    .btn-primary { background: var(--accent); color: #052e16; border: none; width: 100%; margin-top: 8px; }
-    .btn-danger { background: rgba(239,68,68,0.18); border-color: rgba(239,68,68,0.45); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); color: #052e16; border: none; width: 100%; margin-top: 8px; font-weight: 700; }
+    .btn-danger { background: rgba(239,68,68,0.18); border-color: rgba(239,68,68,0.45); color: #fecaca; }
+    .btn-gold { background: rgba(245,158,11,0.2); border-color: rgba(245,158,11,0.5); color: #fde68a; }
     .start-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 10px; }
-    .flag { width: 52px; border-radius: 10px; background: #e30a17; border: 2px solid #fff; }
+    .flag {
+      width: 52px; border-radius: 10px; background: #e30a17; border: 2px solid #fff;
+      display: flex; align-items: center; justify-content: center; color: #fff; font-size: 16px;
+    }
     .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .stat { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
     .stat small { color: var(--muted); display: block; font-size: 11px; letter-spacing: 0.04em; }
     .stat strong { display: block; font-size: 20px; margin-top: 4px; }
     .map-wrap { padding: 0; overflow: hidden; }
-    .map-bar { display: flex; justify-content: space-between; gap: 8px; padding: 10px 12px; background: var(--card-2); border-bottom: 1px solid var(--border); }
-    #map { width: 100%; height: 420px; min-height: 320px; background: #0f172a; }
+    .map-bar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 8px; padding: 10px 12px; background: var(--card-2); border-bottom: 1px solid var(--border);
+    }
+    .map-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+    #map { width: 100%; height: 430px; min-height: 340px; background: #0f172a; z-index: 1; }
     .pill { font-size: 12px; color: var(--muted); }
     .board, .quests { display: grid; gap: 6px; margin-top: 8px; }
     .board-item, .quest-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 8px 10px;
-      border-radius: 10px;
-      background: var(--card-2);
-      font-size: 13px;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 9px 11px; border-radius: 10px; background: var(--card-2); font-size: 13px;
     }
     .quest-done { border: 1px solid rgba(16,185,129,0.5); color: #6ee7b7; }
     .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 6, 23, 0.78);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 9999;
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.82);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 9999;
     }
     .modal-backdrop.open { display: flex; }
     .modal {
-      width: 100%;
-      max-width: 420px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      display: grid;
-      gap: 10px;
+      width: 100%; max-width: 440px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 16px; display: grid; gap: 12px;
     }
     .char-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    .char-opt { text-align: left; }
+    .char-opt {
+      display: flex; align-items: center; gap: 10px; text-align: left; padding: 10px;
+    }
     .char-opt.active { border-color: var(--accent); background: rgba(16,185,129,0.18); }
+    .wheel-stage {
+      position: relative; width: 240px; height: 240px; margin: 4px auto;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .wheel-pointer {
+      position: absolute; top: -8px; left: 50%; transform: translateX(-50%);
+      width: 0; height: 0; border-left: 12px solid transparent; border-right: 12px solid transparent;
+      border-top: 20px solid #fff; z-index: 3; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.6));
+    }
+    .wheel-disc {
+      width: 224px; height: 224px; border-radius: 50%; border: 4px solid #fff;
+      background: conic-gradient(
+        #10b981 0deg 60deg,
+        #3b82f6 60deg 120deg,
+        #f59e0b 120deg 180deg,
+        #ef4444 180deg 240deg,
+        #8b5cf6 240deg 300deg,
+        #14b8a6 300deg 360deg
+      );
+      transition: transform 3.4s cubic-bezier(0.15, 0.85, 0.2, 1);
+      position: relative;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+    }
+    .wheel-labels {
+      position: absolute; inset: 0; pointer-events: none;
+    }
+    .wheel-labels span {
+      position: absolute; left: 50%; top: 50%; font-size: 11px; font-weight: 800; color: #fff;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.85);
+      transform-origin: 0 0;
+    }
+    .char-pin-wrap {
+      display: flex; flex-direction: column; align-items: center; pointer-events: auto;
+    }
+    .char-tag {
+      background: rgba(11,17,32,0.92); color: #fff; border: 1.5px solid #10b981;
+      border-radius: 999px; padding: 2px 7px; font-size: 11px; font-weight: 700;
+      white-space: nowrap; margin-top: -2px; box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+    }
+    .offline-tag {
+      background: rgba(15,23,42,0.88); color: #cbd5e1; border: 1px solid #64748b;
+      border-radius: 8px; padding: 2px 7px; font-size: 11px; font-weight: 600; white-space: nowrap;
+    }
   </style>
 </head>
 <body>
@@ -98,7 +135,7 @@
       <div class="row">
         <div>
           <strong>YÜRİYEN FATİH</strong>
-          <div class="pill" id="statusLine">Adım AT Fetih YAP · Seri: 0 gün · <span id="modeLabel">Çevrimdışı mod</span></div>
+          <div class="pill" id="statusLine">Adım AT Fetih YAP · Seri: 0 gün · Çevrimdışı mod</div>
         </div>
         <span class="pill" id="gpsStatus">GPS: Bekleniyor</span>
       </div>
@@ -108,12 +145,12 @@
           <option value="satellite" selected>Tema: Uydu</option>
           <option value="osm">Tema: Harita</option>
         </select>
-        <button id="charModalBtn" type="button">Karakter / Ayar</button>
+        <button id="charModalBtn" type="button">Karakter / Ayar (6)</button>
         <button id="resetBtn" class="btn-danger" type="button">Tümünü Sıfırla</button>
       </div>
       <div class="start-row">
         <input id="nickInput" type="text" placeholder="Oyuncu adını yaz (ör. Fatih)" maxlength="24" />
-        <div class="flag" title="Türkiye"></div>
+        <div class="flag" title="Türkiye">☪★</div>
       </div>
       <button id="startBtn" class="btn-primary" type="button">Adım AT Fetih YAP - Oyuna Başla &amp; Konumu Aç</button>
     </div>
@@ -130,8 +167,9 @@
     <div class="card map-wrap">
       <div class="map-bar">
         <strong>Fetih Haritası</strong>
-        <div class="row">
-          <button id="wheelBtn" type="button">Çark Çevir</button>
+        <div class="map-actions">
+          <button id="locateBtn" type="button">📍 Konuma Dön</button>
+          <button id="wheelBtn" class="btn-gold" type="button">🎡 Çark Çevir</button>
           <button id="layerBtn" type="button">Katman: Uydu</button>
         </div>
       </div>
@@ -149,13 +187,44 @@
     </div>
   </div>
 
+  <!-- Karakter Seçim Modalı -->
   <div class="modal-backdrop" id="charModal">
     <div class="modal">
       <div class="row">
-        <strong>Karakter Seçimi</strong>
-        <button id="closeModalBtn" type="button">Kapat</button>
+        <strong>Karakter Seçimi (Kollu &amp; Bacaklı)</strong>
+        <button id="closeCharModalBtn" type="button">Kapat</button>
       </div>
       <div class="char-grid" id="charGrid"></div>
+    </div>
+  </div>
+
+  <!-- Çark Modalı -->
+  <div class="modal-backdrop" id="wheelModal">
+    <div class="modal" style="text-align:center;">
+      <div class="row">
+        <strong>Günlük Fetih Çarkı</strong>
+        <button id="closeWheelModalBtn" type="button">Kapat</button>
+      </div>
+      <div class="wheel-stage">
+        <div class="wheel-pointer"></div>
+        <div class="wheel-disc" id="wheelDisc">
+          <div class="wheel-labels" id="wheelLabels"></div>
+        </div>
+      </div>
+      <div id="wheelResult" class="pill">Çarkı çevir, bulunduğun konuma çokgen toprak ekle!</div>
+      <button id="spinNowBtn" class="btn-primary" type="button">Çarkı Çevir</button>
+    </div>
+  </div>
+
+  <!-- Sıfırlama Onay Modalı -->
+  <div class="modal-backdrop" id="resetModal">
+    <div class="modal">
+      <strong>Tüm Verileri Sıfırla?</strong>
+      <div class="pill">Tüm çokgen toprakların, mesafe sayaçların, seri günün ve karakter ayarların silinecek. Bu işlem geri alınamaz.</div>
+      <div class="row" style="justify-content:flex-end;">
+        <button id="cancelResetBtn" type="button">Vazgeç</button>
+        <button id="confirmResetBtn" class="btn-danger" type="button">Evet, Tümünü Sıfırla</button>
+      </div>
     </div>
   </div>
 
@@ -164,14 +233,55 @@
     const SUPABASE_URL = "";
     const SUPABASE_ANON_KEY = "";
 
-    const STORAGE_KEY = "yuruyen_fatih_state_v2";
+    const STORAGE_KEY = "yuruyen_fatih_state_v3";
     const ONLINE_WINDOW_MS = 2 * 60 * 1000;
+
+    // 6 farklı kollu-bacaklı SVG karakter
     const CHARS = [
-      { name: "Fatih", icon: "⚔️" },
-      { name: "Akıncı", icon: "🏹" },
-      { name: "Yeniçeri", icon: "🛡️" },
-      { name: "Mimar", icon: "📐" }
+      { id: "fatih", name: "Fatih", body: "#10b981", cape: "#e11d48", hat: "#f59e0b", weapon: "sword" },
+      { id: "akinci", name: "Akıncı", body: "#3b82f6", cape: "#1d4ed8", hat: "#e2e8f0", weapon: "bow" },
+      { id: "yeniceri", name: "Yeniçeri", body: "#ef4444", cape: "#991b1b", hat: "#f8fafc", weapon: "spear" },
+      { id: "mimar", name: "Mimar", body: "#f59e0b", cape: "#b45309", hat: "#fef3c7", weapon: "staff" },
+      { id: "levent", name: "Levent", body: "#06b6d4", cape: "#0e7490", hat: "#cffafe", weapon: "sword" },
+      { id: "sipahi", name: "Sipahi", body: "#a855f7", cape: "#6b21a8", hat: "#f3e8ff", weapon: "spear" }
     ];
+
+    const WHEEL_SLICES = [
+      { label: "+200 m²", area: 200 },
+      { label: "+450 m²", area: 450 },
+      { label: "+750 m²", area: 750 },
+      { label: "+1200 m²", area: 1200 },
+      { label: "+300 m²", area: 300 },
+      { label: "+900 m²", area: 900 }
+    ];
+
+    function buildCharacterSVG(charObj, size = 44) {
+      const weaponSvg =
+        charObj.weapon === "bow"
+          ? `<path d="M35 16 Q42 26 35 36" stroke="#fde68a" stroke-width="2.2" fill="none"/><line x1="35" y1="16" x2="35" y2="36" stroke="#fff" stroke-width="1"/>`
+          : charObj.weapon === "spear"
+          ? `<line x1="36" y1="8" x2="36" y2="44" stroke="#e2e8f0" stroke-width="2.2"/><polygon points="36,5 33,11 39,11" fill="#fde68a"/>`
+          : charObj.weapon === "staff"
+          ? `<line x1="36" y1="12" x2="36" y2="44" stroke="#fde68a" stroke-width="2.4"/><circle cx="36" cy="11" r="3" fill="#38bdf8"/>`
+          : `<line x1="35" y1="26" x2="43" y2="14" stroke="#f8fafc" stroke-width="2.5" stroke-linecap="round"/><line x1="33" y1="22" x2="39" y2="25" stroke="#f59e0b" stroke-width="2"/>`;
+
+      return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+        <!-- Pelerin -->
+        <path d="M17 19 L11 35 L24 33 L35 35 L31 19 Z" fill="${charObj.cape}" opacity="0.9"/>
+        <!-- Bacaklar -->
+        <line x1="21" y1="31" x2="17" y2="44" stroke="#f8fafc" stroke-width="3.2" stroke-linecap="round"/>
+        <line x1="27" y1="31" x2="31" y2="44" stroke="#f8fafc" stroke-width="3.2" stroke-linecap="round"/>
+        <!-- Gövde -->
+        <rect x="18" y="18" width="12" height="14" rx="4" fill="${charObj.body}" stroke="#0f172a" stroke-width="1.4"/>
+        <!-- Kollar -->
+        <line x1="18" y1="21" x2="11" y2="28" stroke="#fde68a" stroke-width="3" stroke-linecap="round"/>
+        <line x1="30" y1="21" x2="36" y2="26" stroke="#fde68a" stroke-width="3" stroke-linecap="round"/>
+        <!-- Kafa & Kavuk/Başlık -->
+        <circle cx="24" cy="12" r="5.2" fill="#fde68a" stroke="#0f172a" stroke-width="1.2"/>
+        <path d="M18 10 Q24 3 30 10 Z" fill="${charObj.hat}"/>
+        ${weaponSvg}
+      </svg>`;
+    }
 
     const defaultState = () => ({
       nick: "",
@@ -185,11 +295,39 @@
       totalArea: 0,
       streak: 0,
       lastDate: "",
+      lastOnlineAt: 0,
       coords: [41.0082, 28.9784],
+      trail: [],
       territories: [],
       peers: [
-        { nick: "Beyazıt", charIndex: 2, area: 4200, lastSeen: Date.now() - 15 * 60 * 1000, coords: [41.012, 28.965] },
-        { nick: "Orhan", charIndex: 1, area: 2850, lastSeen: Date.now() - 90 * 1000, coords: [41.018, 28.985] }
+        {
+          nick: "Beyazıt",
+          charIndex: 2,
+          area: 4200,
+          lastSeen: Date.now() - 25 * 60 * 1000, // Çevrimdışı: kendi sabit konumunda kalır
+          coords: [41.0124, 28.9672],
+          polygon: [
+            [41.0116, 28.9661],
+            [41.0129, 28.9658],
+            [41.0135, 28.9675],
+            [41.0126, 28.9688],
+            [41.0114, 28.9680]
+          ]
+        },
+        {
+          nick: "Orhan",
+          charIndex: 1,
+          area: 2850,
+          lastSeen: Date.now() - 40 * 1000, // Çevrimiçi
+          coords: [41.0165, 28.9835],
+          polygon: [
+            [41.0158, 28.9825],
+            [41.0171, 28.9822],
+            [41.0176, 28.9841],
+            [41.0162, 28.9848],
+            [41.0155, 28.9836]
+          ]
+        }
       ]
     });
 
@@ -203,7 +341,8 @@
     }
 
     let state = loadState();
-    let map, tileLayer, territoryLayer, markersLayer, watchId = null;
+    let map = null, tileLayer = null, territoryLayer = null, markersLayer = null, watchId = null;
+    let wheelRotation = 0, wheelSpinning = false;
 
     function saveState() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
@@ -225,6 +364,61 @@
       } catch {}
     }
 
+    // Düzensiz organik çokgen üretici (kare değil, çokgen sınırlar)
+    function createOrganicPolygon(center, radiusMeters = 45, sides = 7, seedOffset = 0) {
+      const [lat, lng] = center;
+      const latFactor = 1 / 111320;
+      const lngFactor = 1 / (111320 * Math.cos((lat * Math.PI) / 180));
+      const pts = [];
+      for (let i = 0; i < sides; i++) {
+        const angle = (i / sides) * Math.PI * 2;
+        const jitter = 0.72 + 0.52 * Math.abs(Math.sin((i + 1) * 2.1 + seedOffset));
+        const r = radiusMeters * jitter;
+        pts.push([
+          lat + Math.sin(angle) * r * latFactor,
+          lng + Math.cos(angle) * r * lngFactor
+        ]);
+      }
+      return pts;
+    }
+
+    // Yürüme rotasından çokgen oluşturma (Convex Hull)
+    function buildPolygonFromTrail(points) {
+      if (points.length < 3) return null;
+      const sorted = [...points].sort((a, b) => (a[1] === b[1] ? a[0] - b[0] : a[1] - b[1]));
+      const cross = (o, a, b) => (a[1] - o[1]) * (b[0] - o[0]) - (a[0] - o[0]) * (b[1] - o[1]);
+      const lower = [];
+      for (const p of sorted) {
+        while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], p) <= 0) lower.pop();
+        lower.push(p);
+      }
+      const upper = [];
+      for (let i = sorted.length - 1; i >= 0; i--) {
+        const p = sorted[i];
+        while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], p) <= 0) upper.pop();
+        upper.push(p);
+      }
+      upper.pop();
+      lower.pop();
+      const hull = lower.concat(upper);
+      return hull.length >= 3 ? hull : null;
+    }
+
+    // Çokgen alanı (m²)
+    function polygonAreaMeters(poly) {
+      if (!poly || poly.length < 3) return 0;
+      const refLat = poly[0][0];
+      const kx = 111320 * Math.cos((refLat * Math.PI) / 180);
+      const ky = 111320;
+      let sum = 0;
+      for (let i = 0; i < poly.length; i++) {
+        const [lat1, lng1] = poly[i];
+        const [lat2, lng2] = poly[(i + 1) % poly.length];
+        sum += (lng1 * kx) * (lat2 * ky) - (lng2 * kx) * (lat1 * ky);
+      }
+      return Math.max(80, Math.round(Math.abs(sum) / 2));
+    }
+
     function createTileLayer(mode) {
       if (mode === "osm") {
         return L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -239,20 +433,25 @@
     }
 
     function initMap() {
+      const mapEl = document.getElementById("map");
+      if (!mapEl) return;
       try {
-        map = L.map("map", { zoomControl: true }).setView(state.coords, 14);
+        map = L.map(mapEl, { zoomControl: true }).setView(state.coords, 15);
         tileLayer = createTileLayer(state.layer).addTo(map);
         tileLayer.on("tileerror", () => {
-          if (state.layer === "satellite") {
-            switchLayer("osm");
-          }
+          if (state.layer === "satellite") switchLayer("osm");
         });
         territoryLayer = L.layerGroup().addTo(map);
         markersLayer = L.layerGroup().addTo(map);
-        setTimeout(() => map && map.invalidateSize(), 150);
+
+        // Haritanın gizlenmesini/silinmesini önleyen boyut gözlemcisi
+        if ("ResizeObserver" in window) {
+          new ResizeObserver(() => map && map.invalidateSize()).observe(mapEl);
+        }
+        setTimeout(() => map && map.invalidateSize(), 200);
         renderMapEntities();
       } catch {
-        document.getElementById("gpsStatus").textContent = "Harita fallback";
+        document.getElementById("gpsStatus").textContent = "Harita hatası";
       }
     }
 
@@ -263,6 +462,7 @@
       if (map && tileLayer) {
         map.removeLayer(tileLayer);
         tileLayer = createTileLayer(mode).addTo(map);
+        map.invalidateSize();
       }
       saveState();
     }
@@ -276,15 +476,7 @@
       return 2 * R * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
     }
 
-    function addTerritoryAt(coords, areaGain, owner = state.nick || "Sen", color = "#10b981") {
-      const [lat, lng] = coords;
-      const d = 0.00075;
-      const poly = [
-        [lat - d, lng - d * 1.3],
-        [lat - d, lng + d * 1.3],
-        [lat + d, lng + d * 1.3],
-        [lat + d, lng - d * 1.3]
-      ];
+    function addPolygonTerritory(poly, areaGain, owner = state.nick || "Sen", color = "#10b981") {
       state.territories.push({ poly, owner, color, area: areaGain });
       state.todayArea += areaGain;
       state.totalArea += areaGain;
@@ -297,158 +489,4 @@
     function renderQuests() {
       const wheelDone = state.wheelUsedDate === todayKey();
       const quests = [
-        { title: "Bugün 250 m yürü", done: state.todayDist >= 250, reward: "+150 m²" },
-        { title: "Bugün 1.000 m² alan kap", done: state.todayArea >= 1000, reward: "Rozet" },
-        { title: "Günlük çarkı çevir", done: wheelDone, reward: "Bonus" }
-      ];
-      document.getElementById("quests").innerHTML = quests.map(q =>
-        `<div class="quest-item ${q.done ? "quest-done" : ""}"><span>${q.done ? "✓" : "•"} ${q.title}</span><strong>${q.reward}</strong></div>`
-      ).join("");
-    }
-
-    function renderMapEntities() {
-      if (!map || !territoryLayer || !markersLayer) return;
-      territoryLayer.clearLayers();
-      markersLayer.clearLayers();
-
-      for (const t of state.territories) {
-        L.polygon(t.poly, {
-          color: t.color,
-          weight: 2,
-          fillColor: t.color,
-          fillOpacity: 0.28
-        }).bindTooltip(`${t.owner} · ${t.area} m²`).addTo(territoryLayer);
-      }
-
-      const now = Date.now();
-      const entries = [
-        ...state.peers.map(p => ({ ...p, isSelf: false, online: now - p.lastSeen <= ONLINE_WINDOW_MS })),
-        ...(state.nick ? [{
-          nick: state.nick,
-          charIndex: state.charIndex,
-          area: state.totalArea,
-          lastSeen: now,
-          coords: state.coords,
-          isSelf: true,
-          online: true
-        }] : [])
-      ];
-
-      for (const e of entries) {
-        const ch = CHARS[e.charIndex] || CHARS[0];
-        const html = e.online
-          ? `<div style="display:flex;align-items:center;gap:4px;background:#10b981;color:#052e16;padding:3px 8px;border-radius:999px;font-weight:700;font-size:12px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,0.4);"><span>${ch.icon}</span><span>${e.nick}</span></div>`
-          : `<div style="background:rgba(15,23,42,0.88);color:#e2e8f0;border:1px solid #64748b;padding:2px 7px;border-radius:8px;font-size:11px;white-space:nowrap;">${e.nick}</div>`;
-        L.marker(e.coords, {
-          icon: L.divIcon({ html, className: "", iconSize: [110, 28], iconAnchor: [55, 14] })
-        }).bindTooltip(`${ch.name} · ${e.nick} (${e.online ? "Çevrimiçi" : "Çevrimdışı"})`).addTo(markersLayer);
-      }
-
-      const sorted = entries.sort((a, b) => calcPoints(b) - calcPoints(a)).slice(0, 6);
-      document.getElementById("leaderboard").innerHTML = sorted.map((p, i) =>
-        `<div class="board-item"><span>#${i + 1} ${(CHARS[p.charIndex] || CHARS[0]).icon} ${p.nick} · ${p.online ? "🟢 Çevrimiçi" : "⚪ Çevrimdışı"}</span><strong>${calcPoints(p)} puan</strong></div>`
-      ).join("");
-    }
-
-    function renderCharModal() {
-      document.getElementById("charGrid").innerHTML = CHARS.map((c, idx) =>
-        `<button type="button" class="char-opt ${idx === state.charIndex ? "active" : ""}" data-char="${idx}">${c.icon} ${c.name}</button>`
-      ).join("");
-      document.querySelectorAll(".char-opt").forEach(btn => {
-        btn.addEventListener("click", () => {
-          state.charIndex = Number(btn.dataset.char);
-          saveState();
-          renderUI();
-          renderCharModal();
-        });
-      });
-    }
-
-    function renderUI() {
-      const wheelLeft = state.wheelUsedDate === todayKey() ? 0 : 1;
-      const ch = CHARS[state.charIndex] || CHARS[0];
-      document.getElementById("nickInput").value = state.nick;
-      document.getElementById("soundBtn").textContent = state.soundOn ? "Ses: Açık" : "Ses: Kapalı";
-      document.getElementById("playerState").textContent = state.nick ? `${ch.icon} ${state.nick} (Çevrimiçi)` : "Hazır değil";
-      document.getElementById("wheelText").textContent = `${wheelLeft} / 1`;
-      document.getElementById("wheelBtn").disabled = wheelLeft === 0;
-      document.getElementById("todayDist").textContent = `${Math.round(state.todayDist)} m`;
-      document.getElementById("totalDist").textContent = `${Math.round(state.totalDist)} m`;
-      document.getElementById("todayArea").textContent = `${Math.round(state.todayArea)} m²`;
-      document.getElementById("totalArea").textContent = `${Math.round(state.totalArea)} m²`;
-      document.getElementById("statusLine").innerHTML =
-        `Adım AT Fetih YAP · Seri: ${state.streak} gün · <span id="modeLabel">${SUPABASE_URL && SUPABASE_ANON_KEY ? "Çevrimiçi" : "Çevrimdışı mod"}</span>`;
-      switchLayer(state.layer);
-      renderQuests();
-      renderMapEntities();
-    }
-
-    function startGame() {
-      const nick = document.getElementById("nickInput").value.trim() || "Fatih";
-      state.nick = nick;
-      if (state.lastDate !== todayKey()) {
-        state.streak += 1;
-        state.lastDate = todayKey();
-      }
-      if (state.territories.length === 0) {
-        addTerritoryAt(state.coords, 250, state.nick, "#10b981");
-      }
-      beep(740, 100);
-      saveState();
-      renderUI();
-
-      if ("geolocation" in navigator && watchId === null) {
-        document.getElementById("gpsStatus").textContent = "GPS: Aranıyor...";
-        watchId = navigator.geolocation.watchPosition(
-          pos => {
-            const next = [pos.coords.latitude, pos.coords.longitude];
-            const dist = haversineMeters(state.coords, next);
-            state.coords = next;
-            if (dist >= 8 && dist < 500) {
-              state.todayDist += dist;
-              state.totalDist += dist;
-              addTerritoryAt(next, Math.round(dist * 3.5), state.nick, "#10b981");
-              beep(880, 70);
-            }
-            document.getElementById("gpsStatus").textContent = "GPS: Aktif";
-            map && map.setView(next, Math.max(map.getZoom(), 15));
-            saveState();
-            renderUI();
-          },
-          () => { document.getElementById("gpsStatus").textContent = "GPS: İzin yok"; },
-          { enableHighAccuracy: true, maximumAge: 5000 }
-        );
-      }
-    }
-
-    document.getElementById("startBtn").addEventListener("click", startGame);
-    document.getElementById("soundBtn").addEventListener("click", () => { state.soundOn = !state.soundOn; saveState(); renderUI(); });
-    document.getElementById("charModalBtn").addEventListener("click", () => {
-      renderCharModal();
-      document.getElementById("charModal").classList.add("open");
-    });
-    document.getElementById("closeModalBtn").addEventListener("click", () => {
-      document.getElementById("charModal").classList.remove("open");
-    });
-    document.getElementById("themeSelect").addEventListener("change", e => switchLayer(e.target.value));
-    document.getElementById("layerBtn").addEventListener("click", () => switchLayer(state.layer === "satellite" ? "osm" : "satellite"));
-    document.getElementById("wheelBtn").addEventListener("click", () => {
-      if (state.wheelUsedDate === todayKey()) return;
-      state.wheelUsedDate = todayKey();
-      const bonus = [250, 500, 750, 1200][Math.floor(Math.random() * 4)];
-      addTerritoryAt(state.coords, bonus, state.nick || "Sen", "#f59e0b");
-      beep(980, 140);
-      saveState();
-      renderUI();
-    });
-    document.getElementById("resetBtn").addEventListener("click", () => {
-      state = defaultState();
-      saveState();
-      renderUI();
-    });
-
-    initMap();
-    renderUI();
-  </script>
-</body>
-</html>
+        { title: "Bugün 250 m yürü", done: state.todayDist >= 250, reward:
