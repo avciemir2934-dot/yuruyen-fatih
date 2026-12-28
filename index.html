@@ -46,7 +46,7 @@
     .btn-primary { background: var(--accent); color: #052e16; border: none; width: 100%; margin-top: 8px; }
     .btn-danger { background: rgba(239,68,68,0.18); border-color: rgba(239,68,68,0.45); }
     .start-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 10px; }
-    .flag { width: 52px; border-radius: 10px; background: linear-gradient(#e30a17 0 100%); border: 2px solid #fff; }
+    .flag { width: 52px; border-radius: 10px; background: #e30a17; border: 2px solid #fff; }
     .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .stat { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
     .stat small { color: var(--muted); display: block; font-size: 11px; letter-spacing: 0.04em; }
@@ -55,8 +55,41 @@
     .map-bar { display: flex; justify-content: space-between; gap: 8px; padding: 10px 12px; background: var(--card-2); border-bottom: 1px solid var(--border); }
     #map { width: 100%; height: 420px; min-height: 320px; background: #0f172a; }
     .pill { font-size: 12px; color: var(--muted); }
-    .board { display: grid; gap: 6px; margin-top: 8px; }
-    .board-item { display: flex; justify-content: space-between; padding: 8px 10px; border-radius: 10px; background: var(--card-2); font-size: 13px; }
+    .board, .quests { display: grid; gap: 6px; margin-top: 8px; }
+    .board-item, .quest-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--card-2);
+      font-size: 13px;
+    }
+    .quest-done { border: 1px solid rgba(16,185,129,0.5); color: #6ee7b7; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 9999;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: grid;
+      gap: 10px;
+    }
+    .char-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .char-opt { text-align: left; }
+    .char-opt.active { border-color: var(--accent); background: rgba(16,185,129,0.18); }
   </style>
 </head>
 <body>
@@ -75,7 +108,7 @@
           <option value="satellite" selected>Tema: Uydu</option>
           <option value="osm">Tema: Harita</option>
         </select>
-        <button id="charBtn" type="button">Karakter: Fatih</button>
+        <button id="charModalBtn" type="button">Karakter / Ayar</button>
         <button id="resetBtn" class="btn-danger" type="button">Tümünü Sıfırla</button>
       </div>
       <div class="start-row">
@@ -106,20 +139,39 @@
     </div>
 
     <div class="card">
-      <strong>Padişah Sıralaması (2 dk aktiflik kuralı)</strong>
+      <strong>Günlük Görevler</strong>
+      <div class="quests" id="quests"></div>
+    </div>
+
+    <div class="card">
+      <strong>Puan Tablosu (2 dk kuralı: Çevrimiçi / Çevrimdışı)</strong>
       <div class="board" id="leaderboard"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="charModal">
+    <div class="modal">
+      <div class="row">
+        <strong>Karakter Seçimi</strong>
+        <button id="closeModalBtn" type="button">Kapat</button>
+      </div>
+      <div class="char-grid" id="charGrid"></div>
     </div>
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    // İstersen kendi Supabase bilgilerini buraya gir:
     const SUPABASE_URL = "";
     const SUPABASE_ANON_KEY = "";
 
-    const STORAGE_KEY = "yuruyen_fatih_state_v1";
-    const ACTIVE_WINDOW_MS = 2 * 60 * 1000;
-    const CHARS = ["Fatih", "Akıncı", "Yeniçeri", "Mimar"];
+    const STORAGE_KEY = "yuruyen_fatih_state_v2";
+    const ONLINE_WINDOW_MS = 2 * 60 * 1000;
+    const CHARS = [
+      { name: "Fatih", icon: "⚔️" },
+      { name: "Akıncı", icon: "🏹" },
+      { name: "Yeniçeri", icon: "🛡️" },
+      { name: "Mimar", icon: "📐" }
+    ];
 
     const defaultState = () => ({
       nick: "",
@@ -136,8 +188,8 @@
       coords: [41.0082, 28.9784],
       territories: [],
       peers: [
-        { nick: "Beyazıt", area: 4200, lastSeen: Date.now() - 15 * 60 * 1000, coords: [41.012, 28.965] },
-        { nick: "Orhan", area: 2850, lastSeen: Date.now() - 90 * 1000, coords: [41.018, 28.985] }
+        { nick: "Beyazıt", charIndex: 2, area: 4200, lastSeen: Date.now() - 15 * 60 * 1000, coords: [41.012, 28.965] },
+        { nick: "Orhan", charIndex: 1, area: 2850, lastSeen: Date.now() - 90 * 1000, coords: [41.018, 28.985] }
       ]
     });
 
@@ -192,7 +244,6 @@
         tileLayer = createTileLayer(state.layer).addTo(map);
         tileLayer.on("tileerror", () => {
           if (state.layer === "satellite") {
-            state.layer = "osm";
             switchLayer("osm");
           }
         });
@@ -200,7 +251,7 @@
         markersLayer = L.layerGroup().addTo(map);
         setTimeout(() => map && map.invalidateSize(), 150);
         renderMapEntities();
-      } catch (e) {
+      } catch {
         document.getElementById("gpsStatus").textContent = "Harita fallback";
       }
     }
@@ -239,6 +290,22 @@
       state.totalArea += areaGain;
     }
 
+    function calcPoints(entry) {
+      return Math.round(entry.area + (entry.isSelf ? state.totalDist * 2 : 0));
+    }
+
+    function renderQuests() {
+      const wheelDone = state.wheelUsedDate === todayKey();
+      const quests = [
+        { title: "Bugün 250 m yürü", done: state.todayDist >= 250, reward: "+150 m²" },
+        { title: "Bugün 1.000 m² alan kap", done: state.todayArea >= 1000, reward: "Rozet" },
+        { title: "Günlük çarkı çevir", done: wheelDone, reward: "Bonus" }
+      ];
+      document.getElementById("quests").innerHTML = quests.map(q =>
+        `<div class="quest-item ${q.done ? "quest-done" : ""}"><span>${q.done ? "✓" : "•"} ${q.title}</span><strong>${q.reward}</strong></div>`
+      ).join("");
+    }
+
     function renderMapEntities() {
       if (!map || !territoryLayer || !markersLayer) return;
       territoryLayer.clearLayers();
@@ -255,30 +322,54 @@
 
       const now = Date.now();
       const entries = [
-        ...state.peers.map(p => ({ ...p, isSelf: false, active: now - p.lastSeen <= ACTIVE_WINDOW_MS })),
-        ...(state.nick ? [{ nick: state.nick, area: state.totalArea, lastSeen: now, coords: state.coords, isSelf: true, active: true }] : [])
+        ...state.peers.map(p => ({ ...p, isSelf: false, online: now - p.lastSeen <= ONLINE_WINDOW_MS })),
+        ...(state.nick ? [{
+          nick: state.nick,
+          charIndex: state.charIndex,
+          area: state.totalArea,
+          lastSeen: now,
+          coords: state.coords,
+          isSelf: true,
+          online: true
+        }] : [])
       ];
 
       for (const e of entries) {
-        const html = e.active
-          ? `<div style="background:#10b981;color:#052e16;padding:3px 7px;border-radius:999px;font-weight:700;font-size:11px;white-space:nowrap;">${CHARS[state.charIndex]} · ${e.nick}</div>`
-          : `<div style="background:rgba(15,23,42,0.85);color:#e2e8f0;border:1px solid #64748b;padding:2px 6px;border-radius:8px;font-size:11px;white-space:nowrap;">${e.nick}</div>`;
-        L.marker(e.coords, { icon: L.divIcon({ html, className: "", iconSize: [90, 24] }) }).addTo(markersLayer);
+        const ch = CHARS[e.charIndex] || CHARS[0];
+        const html = e.online
+          ? `<div style="display:flex;align-items:center;gap:4px;background:#10b981;color:#052e16;padding:3px 8px;border-radius:999px;font-weight:700;font-size:12px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,0.4);"><span>${ch.icon}</span><span>${e.nick}</span></div>`
+          : `<div style="background:rgba(15,23,42,0.88);color:#e2e8f0;border:1px solid #64748b;padding:2px 7px;border-radius:8px;font-size:11px;white-space:nowrap;">${e.nick}</div>`;
+        L.marker(e.coords, {
+          icon: L.divIcon({ html, className: "", iconSize: [110, 28], iconAnchor: [55, 14] })
+        }).bindTooltip(`${ch.name} · ${e.nick} (${e.online ? "Çevrimiçi" : "Çevrimdışı"})`).addTo(markersLayer);
       }
 
-      const board = document.getElementById("leaderboard");
-      const sorted = entries.sort((a, b) => b.area - a.area).slice(0, 6);
-      board.innerHTML = sorted.map((p, i) =>
-        `<div class="board-item"><span>#${i + 1} ${p.nick} ${p.active ? "🟢 Aktif" : "⚪ Pasif"}</span><strong>${Math.round(p.area)} m²</strong></div>`
+      const sorted = entries.sort((a, b) => calcPoints(b) - calcPoints(a)).slice(0, 6);
+      document.getElementById("leaderboard").innerHTML = sorted.map((p, i) =>
+        `<div class="board-item"><span>#${i + 1} ${(CHARS[p.charIndex] || CHARS[0]).icon} ${p.nick} · ${p.online ? "🟢 Çevrimiçi" : "⚪ Çevrimdışı"}</span><strong>${calcPoints(p)} puan</strong></div>`
       ).join("");
+    }
+
+    function renderCharModal() {
+      document.getElementById("charGrid").innerHTML = CHARS.map((c, idx) =>
+        `<button type="button" class="char-opt ${idx === state.charIndex ? "active" : ""}" data-char="${idx}">${c.icon} ${c.name}</button>`
+      ).join("");
+      document.querySelectorAll(".char-opt").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.charIndex = Number(btn.dataset.char);
+          saveState();
+          renderUI();
+          renderCharModal();
+        });
+      });
     }
 
     function renderUI() {
       const wheelLeft = state.wheelUsedDate === todayKey() ? 0 : 1;
+      const ch = CHARS[state.charIndex] || CHARS[0];
       document.getElementById("nickInput").value = state.nick;
       document.getElementById("soundBtn").textContent = state.soundOn ? "Ses: Açık" : "Ses: Kapalı";
-      document.getElementById("charBtn").textContent = `Karakter: ${CHARS[state.charIndex]}`;
-      document.getElementById("playerState").textContent = state.nick ? `${state.nick} (Aktif)` : "Hazır değil";
+      document.getElementById("playerState").textContent = state.nick ? `${ch.icon} ${state.nick} (Çevrimiçi)` : "Hazır değil";
       document.getElementById("wheelText").textContent = `${wheelLeft} / 1`;
       document.getElementById("wheelBtn").disabled = wheelLeft === 0;
       document.getElementById("todayDist").textContent = `${Math.round(state.todayDist)} m`;
@@ -288,6 +379,7 @@
       document.getElementById("statusLine").innerHTML =
         `Adım AT Fetih YAP · Seri: ${state.streak} gün · <span id="modeLabel">${SUPABASE_URL && SUPABASE_ANON_KEY ? "Çevrimiçi" : "Çevrimdışı mod"}</span>`;
       switchLayer(state.layer);
+      renderQuests();
       renderMapEntities();
     }
 
@@ -331,7 +423,13 @@
 
     document.getElementById("startBtn").addEventListener("click", startGame);
     document.getElementById("soundBtn").addEventListener("click", () => { state.soundOn = !state.soundOn; saveState(); renderUI(); });
-    document.getElementById("charBtn").addEventListener("click", () => { state.charIndex = (state.charIndex + 1) % CHARS.length; saveState(); renderUI(); });
+    document.getElementById("charModalBtn").addEventListener("click", () => {
+      renderCharModal();
+      document.getElementById("charModal").classList.add("open");
+    });
+    document.getElementById("closeModalBtn").addEventListener("click", () => {
+      document.getElementById("charModal").classList.remove("open");
+    });
     document.getElementById("themeSelect").addEventListener("change", e => switchLayer(e.target.value));
     document.getElementById("layerBtn").addEventListener("click", () => switchLayer(state.layer === "satellite" ? "osm" : "satellite"));
     document.getElementById("wheelBtn").addEventListener("click", () => {
