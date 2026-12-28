@@ -65,6 +65,7 @@
     }
     .map-actions { display: flex; flex-wrap: wrap; gap: 6px; }
     #map { width: 100%; height: 430px; min-height: 340px; background: #0f172a; position: relative; z-index: 1; }
+    #map img { max-width: none !important; }
     .fx-layer {
       position: absolute; inset: 48px 0 0 0; pointer-events: none; z-index: 450; overflow: hidden;
     }
@@ -205,7 +206,6 @@
     </div>
   </div>
 
-  <!-- 15 Karakter Seçim Modalı -->
   <div class="modal-backdrop" id="charModal">
     <div class="modal">
       <div class="row">
@@ -216,7 +216,6 @@
     </div>
   </div>
 
-  <!-- Çark Modalı -->
   <div class="modal-backdrop" id="wheelModal">
     <div class="modal" style="text-align:center;">
       <div class="row">
@@ -234,7 +233,6 @@
     </div>
   </div>
 
-  <!-- Sıfırlama Onay Modalı -->
   <div class="modal-backdrop" id="resetModal">
     <div class="modal">
       <strong>Tüm Verileri Sıfırla?</strong>
@@ -248,17 +246,26 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
   <script>
-    if (typeof L === "undefined") {
-      document.write('<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"><\/script>');
-    }
+    window.addEventListener("error", (ev) => {
+      const el = document.getElementById("gpsStatus");
+      if (el) el.textContent = "JS: " + (ev.message || "Hata");
+    });
+
+    (function () {
+      if (typeof L === "undefined") {
+        const s = document.createElement("script");
+        s.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+        s.async = true;
+        document.head.appendChild(s);
+      }
+    })();
   </script>
   <script>
     const SUPABASE_URL = "";
     const SUPABASE_ANON_KEY = "";
-    const STORAGE_KEY = "yuruyen_fatih_state_v6";
+    const STORAGE_KEY = "yuruyen_fatih_state_v7";
     const ONLINE_WINDOW_MS = 2 * 60 * 1000;
 
-    // 15 Kollu & Bacaklı SVG Karakter (İstenen kadro)
     const CHARS = [
       { id: "fsm", name: "Fatih Sultan Mehmet", style: "fsm", body: "#047857", cape: "#dc2626", hat: "#f59e0b" },
       { id: "akinci", name: "Akıncı", style: "akinci", body: "#1d4ed8", cape: "#0f172a", hat: "#e2e8f0" },
@@ -286,45 +293,35 @@
       { label: "+900 m²", area: 900 }
     ];
 
+    function byId(id) { return document.getElementById(id); }
+
     function buildCharacterSVG(c, size = 42) {
       let headAndGear = `<circle cx="24" cy="12" r="5.2" fill="#fde68a" stroke="#0f172a" stroke-width="1.2"/>
         <path d="M18 10 Q24 2 30 10 Z" fill="${c.hat}"/>`;
-
       if (c.style === "alien") {
-        headAndGear = `
-          <ellipse cx="24" cy="12" rx="6.2" ry="5.2" fill="#4ade80" stroke="#052e16" stroke-width="1.2"/>
+        headAndGear = `<ellipse cx="24" cy="12" rx="6.2" ry="5.2" fill="#4ade80" stroke="#052e16" stroke-width="1.2"/>
           <line x1="20" y1="7" x2="17" y2="2" stroke="#a3e635" stroke-width="1.8"/>
           <line x1="28" y1="7" x2="31" y2="2" stroke="#a3e635" stroke-width="1.8"/>
           <circle cx="21.5" cy="12" r="1.4" fill="#0f172a"/><circle cx="26.5" cy="12" r="1.4" fill="#0f172a"/>`;
       } else if (c.style === "astro") {
-        headAndGear = `
-          <circle cx="24" cy="12" r="6.6" fill="#f8fafc" stroke="#334155" stroke-width="1.6"/>
+        headAndGear = `<circle cx="24" cy="12" r="6.6" fill="#f8fafc" stroke="#334155" stroke-width="1.6"/>
           <rect x="19.5" y="9" width="9" height="5.5" rx="2.5" fill="#0ea5e9"/>`;
       } else if (c.style === "pirate") {
-        headAndGear = `
-          <circle cx="24" cy="12" r="5.2" fill="#fde68a" stroke="#0f172a" stroke-width="1.2"/>
-          <path d="M17 11 Q24 5 31 11 L33 13 L15 13 Z" fill="#0f172a"/>
-          <line x1="35" y1="26" x2="43" y2="14" stroke="#e2e8f0" stroke-width="2.4"/>`;
+        headAndGear = `<circle cx="24" cy="12" r="5.2" fill="#fde68a" stroke="#0f172a" stroke-width="1.2"/>
+          <path d="M17 11 Q24 5 31 11 L33 13 L15 13 Z" fill="#0f172a"/>`;
       } else if (c.style === "ninja") {
-        headAndGear = `
-          <circle cx="24" cy="12" r="5.2" fill="#0f172a"/>
+        headAndGear = `<circle cx="24" cy="12" r="5.2" fill="#0f172a"/>
           <rect x="18.5" y="9.5" width="11" height="3" fill="#ef4444"/>`;
       } else if (c.style === "royal") {
-        headAndGear = `
-          <circle cx="24" cy="12" r="5.2" fill="#fde68a" stroke="#0f172a" stroke-width="1.2"/>
+        headAndGear = `<circle cx="24" cy="12" r="5.2" fill="#fde68a" stroke="#0f172a" stroke-width="1.2"/>
           <polygon points="18,10 20,4 24,8 28,4 30,10" fill="#facc15"/>`;
       }
-
-      const jerseyStripe = c.style === "jersey"
-        ? `<rect x="22.5" y="18" width="3" height="14" fill="${c.stripe || "#fff"}"/>`
-        : "";
-
+      const jerseyStripe = c.style === "jersey" ? `<rect x="22.5" y="18" width="3" height="14" fill="${c.stripe || "#fff"}"/>` : "";
       const weaponSvg = c.style === "akinci"
         ? `<path d="M35 16 Q42 26 35 36" stroke="#fde68a" stroke-width="2.2" fill="none"/><line x1="35" y1="16" x2="35" y2="36" stroke="#fff" stroke-width="1"/>`
         : c.style === "yeniceri"
         ? `<line x1="36" y1="8" x2="36" y2="44" stroke="#e2e8f0" stroke-width="2.2"/><polygon points="36,5 33,11 39,11" fill="#fde68a"/>`
         : `<line x1="35" y1="26" x2="42" y2="15" stroke="#f8fafc" stroke-width="2.2"/>`;
-
       return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
         <path d="M17 19 L11 35 L24 33 L35 35 L31 19 Z" fill="${c.cape}" opacity="0.9"/>
         <line x1="21" y1="31" x2="17" y2="44" stroke="#f8fafc" stroke-width="3.2" stroke-linecap="round"/>
@@ -357,36 +354,16 @@
       territories: [],
       peers: [
         {
-          nick: "Beyazıt",
-          charIndex: 2,
-          color: "#ef4444",
-          area: 4200,
+          nick: "Beyazıt", charIndex: 2, color: "#ef4444", area: 4200,
           lastSeen: Date.now() - 25 * 60 * 1000,
-          coords: [41.0124, 28.9672],
-          lastKnownCoords: [41.0124, 28.9672],
-          polygon: [
-            [41.0116, 28.9661],
-            [41.0129, 28.9658],
-            [41.0135, 28.9675],
-            [41.0126, 28.9688],
-            [41.0114, 28.9680]
-          ]
+          coords: [41.0124, 28.9672], lastKnownCoords: [41.0124, 28.9672],
+          polygon: [[41.0116, 28.9661],[41.0129, 28.9658],[41.0135, 28.9675],[41.0126, 28.9688],[41.0114, 28.9680]]
         },
         {
-          nick: "Orhan",
-          charIndex: 1,
-          color: "#3b82f6",
-          area: 2850,
+          nick: "Orhan", charIndex: 1, color: "#3b82f6", area: 2850,
           lastSeen: Date.now() - 40 * 1000,
-          coords: [41.0165, 28.9835],
-          lastKnownCoords: [41.0165, 28.9835],
-          polygon: [
-            [41.0158, 28.9825],
-            [41.0171, 28.9822],
-            [41.0176, 28.9841],
-            [41.0162, 28.9848],
-            [41.0155, 28.9836]
-          ]
+          coords: [41.0165, 28.9835], lastKnownCoords: [41.0165, 28.9835],
+          polygon: [[41.0158, 28.9825],[41.0171, 28.9822],[41.0176, 28.9841],[41.0162, 28.9848],[41.0155, 28.9836]]
         }
       ]
     });
@@ -402,17 +379,14 @@
 
     let state = loadState();
     let map = null, tileLayer = null, territoryLayer = null, markersLayer = null, fxMapLayer = null, watchId = null;
-    let wheelRotation = 0, wheelSpinning = false, resetInProgress = false;
-    let audioCtx = null;
+    let wheelRotation = 0, wheelSpinning = false, resetInProgress = false, audioCtx = null;
 
     function saveState() {
       if (resetInProgress) return;
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
     }
 
-    function todayKey() {
-      return new Date().toISOString().slice(0, 10);
-    }
+    function todayKey() { return new Date().toISOString().slice(0, 10); }
 
     function playTone(freq = 620, ms = 90, type = "triangle", gainVal = 0.08) {
       if (!state.soundOn) return;
@@ -438,9 +412,14 @@
     }
 
     function triggerGainEffect(text, coords) {
-      const fx = document.getElementById("fxLayer");
+      const fx = byId("fxLayer");
       if (fx) {
         const el = document.createElement("div");
         el.className = "floating-gain";
         el.textContent = text;
-        fx.appendCh
+        fx.appendChild(el);
+        setTimeout(() => el.remove(), 1600);
+      }
+      ["todayAreaCard", "totalAreaCard", "todayDistCard"].forEach(id => {
+        const card = byId(id);
+        if 
