@@ -33,9 +33,8 @@
     .map-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 12px; background: var(--card-2); border-bottom: 1px solid var(--border); }
     .map-actions { display: flex; flex-wrap: wrap; gap: 6px; }
     .map-stage { position: relative; width: 100%; height: 430px; min-height: 340px; background: #0f172a; }
-    #map, #fallbackCanvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-    #map { z-index: 2; }
-    #fallbackCanvas { z-index: 1; display: none; }
+    #mapCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; display: block; }
+    #map { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; }
     #map img { max-width: none !important; }
     .fx-layer { position: absolute; inset: 0; pointer-events: none; z-index: 500; overflow: hidden; }
     .floating-gain {
@@ -49,7 +48,6 @@
       20% { opacity: 1; transform: translate(-50%, -6px) scale(1.1); }
       100% { opacity: 0; transform: translate(-50%, -72px) scale(0.95); }
     }
-    .err-bar { display: none; background: rgba(239,68,68,0.2); color: #fecaca; padding: 8px 12px; font-size: 12px; }
     .pill { font-size: 12px; color: var(--muted); }
     .board, .quests { display: grid; gap: 6px; margin-top: 8px; }
     .board-item, .quest-item { display: flex; justify-content: space-between; align-items: center; padding: 9px 11px; border-radius: 10px; background: var(--card-2); font-size: 13px; }
@@ -112,10 +110,9 @@
           <button id="layerBtn" type="button">Katman: Uydu</button>
         </div>
       </div>
-      <div class="err-bar" id="errBar"></div>
       <div class="map-stage" id="mapStage">
+        <canvas id="mapCanvas"></canvas>
         <div id="map"></div>
-        <canvas id="fallbackCanvas"></canvas>
         <div class="fx-layer" id="fxLayer"></div>
       </div>
     </div>
@@ -163,7 +160,7 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    const STORAGE_KEY = "yuruyen_fatih_state_v10";
+    const STORAGE_KEY = "yuruyen_fatih_state_v11";
     const ONLINE_WINDOW_MS = 2 * 60 * 1000;
     const CHARS = [
       { id: "fsm", name: "Fatih Sultan Mehmet", style: "fsm", body: "#047857", cape: "#dc2626", hat: "#f59e0b" },
@@ -184,12 +181,6 @@
     ];
     const WHEEL_SLICES = [200, 450, 750, 1200, 300, 900];
     const $ = id => document.getElementById(id);
-
-    function showErr(msg) {
-      const b = $("errBar");
-      if (b) { b.style.display = "block"; b.textContent = "Uyarı: " + msg; }
-    }
-    window.addEventListener("error", e => showErr(e.message || "JS hatası"));
 
     function buildCharacterSVG(c, size = 40) {
       const stripe = c.style === "jersey" ? `<rect x="22.5" y="18" width="3" height="14" fill="${c.stripe || "#fff"}"/>` : "";
@@ -228,7 +219,7 @@
 
     let state = loadState();
     let map = null, tileLayer = null, territoryLayer = null, markersLayer = null, watchId = null;
-    let useCanvasFallback = false, wheelRotation = 0, wheelSpinning = false, resetInProgress = false, audioCtx = null;
+    let leafletReady = false, wheelRotation = 0, wheelSpinning = false, resetInProgress = false, audioCtx = null;
 
     const todayKey = () => new Date().toISOString().slice(0, 10);
     function saveState() { if (!resetInProgress) try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {} }
@@ -267,19 +258,17 @@
       playTone(840, 140); floatGain(`+${area} m² Fetih!`);
     }
 
-    function createTile(mode) {
-      return mode === "osm"
-        ? L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 })
-        : L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19 });
-    }
-
-    function drawFallbackCanvas() {
-      const c = $("fallbackCanvas"), stage = $("mapStage");
+    function drawCanvasMap() {
+      const c = $("mapCanvas"), stage = $("mapStage");
       if (!c || !stage) return;
-      c.width = stage.clientWidth || 600; c.height = stage.clientHeight || 430;
+      c.width = stage.clientWidth || 600;
+      c.height = stage.clientHeight || 430;
       const ctx = c.getContext("2d");
       ctx.fillStyle = state.layer === "satellite" ? "#0b2538" : "#1e293b";
       ctx.fillRect(0, 0, c.width, c.height);
+      ctx.strokeStyle = "rgba(255,255,255,0.08)";
+      for (let x = 0; x < c.width; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, c.height); ctx.stroke(); }
+      for (let y = 0; y < c.height; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(c.width, y); ctx.stroke(); }
       const cx = c.width / 2, cy = c.height / 2;
       state.territories.forEach((t, idx) => {
         const rad = Math.min(140, 28 + Math.sqrt(t.area) * 1.4) + idx * 4;
@@ -289,32 +278,47 @@
           const x = cx + Math.cos(a) * rad, y = cy + Math.sin(a) * rad;
           if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
         }
-        ctx.closePath(); ctx.fillStyle = (t.color || "#10b981") + "44"; ctx.strokeStyle = t.color || "#10b981"; ctx.lineWidth = 2; ctx.fill(); ctx.stroke();
+        ctx.closePath();
+        ctx.fillStyle = (t.color || "#10b981") + "44";
+        ctx.strokeStyle = t.color || "#10b981";
+        ctx.lineWidth = 2;
+        ctx.fill(); ctx.stroke();
       });
+      ctx.fillStyle = "#e2e8f0";
+      ctx.font = "600 12px system-ui";
+      ctx.fillText(`Konum: ${state.coords[0].toFixed(4)}, ${state.coords[1].toFixed(4)}`, 12, 22);
+    }
+
+    function createTile(mode) {
+      return mode === "osm"
+        ? L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 })
+        : L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19 });
     }
 
     function initMap(retry = 0) {
+      drawCanvasMap();
       if (typeof L === "undefined") {
-        if (retry < 12) { setTimeout(() => initMap(retry + 1), 350); return; }
-        useCanvasFallback = true; $("map").style.display = "none"; $("fallbackCanvas").style.display = "block";
-        showErr("Leaflet yüklenemedi, yedek harita aktif."); drawFallbackCanvas(); return;
+        if (retry < 10) setTimeout(() => initMap(retry + 1), 350);
+        return;
       }
       try {
-        map = L.map("map").setView(state.coords, 15);
-        tileLayer = createTile(state.layer).addTo(map);
-        let tileErrors = 0;
-        tileLayer.on("tileerror", () => {
-          tileErrors++;
-          if (state.layer === "satellite") switchLayer("osm");
-          else if (tileErrors > 8) { useCanvasFallback = true; $("map").style.display = "none"; $("fallbackCanvas").style.display = "block"; drawFallbackCanvas(); }
-        });
-        territoryLayer = L.layerGroup().addTo(map);
-        markersLayer = L.layerGroup().addTo(map);
+        if (!map) {
+          map = L.map("map").setView(state.coords, 15);
+          tileLayer = createTile(state.layer).addTo(map);
+          let okTiles = 0;
+          tileLayer.on("tileload", () => { okTiles++; leafletReady = true; $("map").style.opacity = "1"; });
+          tileLayer.on("tileerror", () => {
+            if (okTiles === 0 && state.layer === "satellite") switchLayer("osm");
+            else if (okTiles === 0) { leafletReady = false; $("map").style.opacity = "0"; }
+          });
+          territoryLayer = L.layerGroup().addTo(map);
+          markersLayer = L.layerGroup().addTo(map);
+        }
         setTimeout(() => map && map.invalidateSize(), 250);
         renderMap();
-      } catch (e) {
-        useCanvasFallback = true; $("map").style.display = "none"; $("fallbackCanvas").style.display = "block";
-        showErr(e.message); drawFallbackCanvas();
+      } catch {
+        leafletReady = false;
+        $("map").style.opacity = "0";
       }
     }
 
@@ -322,16 +326,133 @@
       state.layer = mode;
       $("themeSelect").value = mode;
       $("layerBtn").textContent = mode === "satellite" ? "Katman: Uydu" : "Katman: Harita";
+      drawCanvasMap();
       if (map && tileLayer) { map.removeLayer(tileLayer); tileLayer = createTile(mode).addTo(map); map.invalidateSize(); }
-      if (useCanvasFallback) drawFallbackCanvas();
       saveState();
     }
 
     function renderMap() {
+      drawCanvasMap();
       const now = Date.now(), selfOnline = Boolean(state.nick) && (now - state.lastOnlineAt <= ONLINE_WINDOW_MS);
       const entries = [
         ...state.peers.map(p => ({ ...p, isSelf: false, online: now - p.lastSeen <= ONLINE_WINDOW_MS })),
         ...(state.nick ? [{ nick: state.nick, charIndex: state.charIndex, area: state.totalArea, coords: state.coords, isSelf: true, online: selfOnline }] : [])
       ];
       $("leaderboard").innerHTML = [...entries].sort((a, b) => b.area - a.area).slice(0, 8)
-        .map((p, i) => `<div class="board-item"><span>#${i + 1} ${p.nick} · ${p.online ? "🟢 Çevrimiçi" : "⚪ Çevrimdışı"}</span><strong>${Math.round(p.area)} m²
+        .map((p, i) => `<div class="board-item"><span>#${i + 1} ${p.nick} · ${p.online ? "🟢 Çevrimiçi" : "⚪ Çevrimdışı"}</span><strong>${Math.round(p.area)} m²</strong></div>`).join("");
+      if (!map || !territoryLayer || !markersLayer || !leafletReady) return;
+      territoryLayer.clearLayers(); markersLayer.clearLayers();
+      state.peers.forEach(p => p.polygon && L.polygon(p.polygon, { color: p.color || "#ef4444", fillOpacity: 0.24 }).addTo(territoryLayer));
+      state.territories.forEach(t => t.poly && L.polygon(t.poly, { color: t.color || state.color, fillOpacity: 0.32 }).addTo(territoryLayer));
+      entries.forEach(e => {
+        const ch = CHARS[e.charIndex] || CHARS[0];
+        const html = e.online
+          ? `<div class="char-pin-wrap">${buildCharacterSVG(ch, 40)}<div class="char-tag">${e.nick} · Çevrimiçi</div></div>`
+          : `<div class="offline-tag">${e.nick}</div>`;
+        L.marker(e.coords, { icon: L.divIcon({ html, className: "", iconSize: [96, 58], iconAnchor: [48, 48] }) }).addTo(markersLayer);
+      });
+    }
+
+    function renderUI() {
+      const wheelLeft = state.wheelUsedDate === todayKey() ? 0 : 1;
+      const ch = CHARS[state.charIndex] || CHARS[0];
+      const online = Boolean(state.nick) && (Date.now() - state.lastOnlineAt <= ONLINE_WINDOW_MS);
+      $("nickInput").value = state.nick; $("colorInput").value = state.color;
+      $("soundBtn").textContent = state.soundOn ? "Ses: Açık" : "Ses: Kapalı";
+      $("playerState").textContent = state.nick ? `${ch.name} · ${state.nick} (${online ? "Çevrimiçi" : "Çevrimdışı"})` : "Hazır değil";
+      $("wheelText").textContent = `${wheelLeft} / 1`; $("wheelBtn").disabled = !wheelLeft; $("spinNowBtn").disabled = !wheelLeft || wheelSpinning;
+      $("todayDist").textContent = `${Math.round(state.todayDist)} m`; $("totalDist").textContent = `${Math.round(state.totalDist)} m`;
+      $("todayArea").textContent = `${Math.round(state.todayArea)} m²`; $("totalArea").textContent = `${Math.round(state.totalArea)} m²`;
+      $("quests").innerHTML = [
+        ["Bugün 250 m yürü", state.todayDist >= 250, "+150 m²"],
+        ["Bugün 1.000 m² çokgen alan kap", state.todayArea >= 1000, "Rozet"],
+        ["Günlük çarkı çevir", state.wheelUsedDate === todayKey(), "Bonus Alan"]
+      ].map(([t, d, r]) => `<div class="quest-item ${d ? "quest-done" : ""}"><span>${d ? "✓" : "•"} ${t}</span><strong>${r}</strong></div>`).join("");
+      renderMap();
+    }
+
+    $("startBtn").addEventListener("click", () => {
+      resetInProgress = false;
+      state.nick = ($("nickInput").value || "").trim() || "Fatih Sultan Mehmet";
+      state.color = $("colorInput").value || "#10b981";
+      state.lastOnlineAt = Date.now();
+      if (state.lastDate !== todayKey()) { state.streak++; state.lastDate = todayKey(); }
+      if (!state.territories.length) {
+        const area = calcAreaFromDist(40);
+        addTerritory(createPolygon(state.coords, Math.sqrt(area / Math.PI), 7, 1.3), area, state.nick, state.color);
+      }
+      saveState(); renderUI();
+      if ("geolocation" in navigator && watchId === null) {
+        $("gpsStatus").textContent = "GPS: Aranıyor...";
+        watchId = navigator.geolocation.watchPosition(pos => {
+          if (resetInProgress || !state.nick) return;
+          const next = [pos.coords.latitude, pos.coords.longitude];
+          const R = 6371000, toRad = x => x * Math.PI / 180;
+          const d = 2 * R * Math.asin(Math.sqrt(Math.sin(toRad((next[0]-state.coords[0])/2))**2 + Math.cos(toRad(state.coords[0]))*Math.cos(toRad(next[0]))*Math.sin(toRad((next[1]-state.coords[1])/2))**2));
+          state.coords = next; state.lastOnlineAt = Date.now();
+          if (d >= 6 && d < 500) {
+            state.todayDist += d; state.totalDist += d; state.trail.push(next);
+            if (state.trail.length >= 4) {
+              const area = calcAreaFromDist(d * state.trail.length);
+              addTerritory(createPolygon(next, Math.sqrt(area / Math.PI), 7, state.territories.length + 1), area, state.nick, state.color);
+              state.trail = [next];
+            }
+          }
+          $("gpsStatus").textContent = "GPS: Aktif";
+          map && map.setView(next, Math.max(map.getZoom(), 16));
+          saveState(); renderUI();
+        }, () => { $("gpsStatus").textContent = "GPS: İzin yok"; }, { enableHighAccuracy: true, maximumAge: 5000 });
+      }
+    });
+
+    $("colorInput").addEventListener("input", e => { state.color = e.target.value; saveState(); renderUI(); });
+    $("soundBtn").addEventListener("click", () => { state.soundOn = !state.soundOn; saveState(); renderUI(); });
+    $("themeSelect").addEventListener("change", e => switchLayer(e.target.value));
+    $("layerBtn").addEventListener("click", () => switchLayer(state.layer === "satellite" ? "osm" : "satellite"));
+    $("locateBtn").addEventListener("click", () => {
+      map && map.flyTo(state.coords, 16);
+      if ("geolocation" in navigator && !resetInProgress) {
+        navigator.geolocation.getCurrentPosition(pos => {
+          if (resetInProgress) return;
+          state.coords = [pos.coords.latitude, pos.coords.longitude]; state.lastOnlineAt = Date.now();
+          map && map.flyTo(state.coords, 16); saveState(); renderUI();
+        });
+      }
+    });
+    $("charModalBtn").addEventListener("click", () => {
+      $("charGrid").innerHTML = CHARS.map((c, i) => `<button type="button" class="char-opt ${i === state.charIndex ? "active" : ""}" data-i="${i}">${buildCharacterSVG(c, 38)}<strong>${c.name}</strong></button>`).join("");
+      $("charGrid").querySelectorAll(".char-opt").forEach(b => b.addEventListener("click", () => { state.charIndex = +b.dataset.i; saveState(); renderUI(); $("charModal").classList.remove("open"); }));
+      $("charModal").classList.add("open");
+    });
+    $("closeCharModalBtn").addEventListener("click", () => $("charModal").classList.remove("open"));
+    $("wheelBtn").addEventListener("click", () => { $("wheelResult").textContent = state.wheelUsedDate === todayKey() ? "Bugünkü çark hakkın bitti." : "Çarkı çevir!"; $("wheelModal").classList.add("open"); });
+    $("closeWheelModalBtn").addEventListener("click", () => { if (!wheelSpinning) $("wheelModal").classList.remove("open"); });
+    $("spinNowBtn").addEventListener("click", () => {
+      if (wheelSpinning || state.wheelUsedDate === todayKey()) return;
+      wheelSpinning = true; $("spinNowBtn").disabled = true;
+      const idx = Math.floor(Math.random() * WHEEL_SLICES.length);
+      wheelRotation += 360 * 5 + (360 - (idx * 60 + 30));
+      $("wheelDisc").style.transform = `rotate(${wheelRotation}deg)`;
+      setTimeout(() => {
+        const prize = WHEEL_SLICES[idx]; state.wheelUsedDate = todayKey(); state.lastOnlineAt = Date.now();
+        addTerritory(createPolygon(state.coords, Math.sqrt(prize / Math.PI), 8, idx + 2), prize, state.nick || "Fatih Sultan Mehmet", state.color);
+        wheelSpinning = false; $("wheelResult").textContent = `Tebrikler! +${prize} m² kazanıldı.`;
+        saveState(); renderUI();
+      }, 3250);
+    });
+    $("resetBtn").addEventListener("click", () => $("resetModal").classList.add("open"));
+    $("cancelResetBtn").addEventListener("click", () => $("resetModal").classList.remove("open"));
+    $("confirmResetBtn").addEventListener("click", () => {
+      resetInProgress = true;
+      if (watchId !== null && "geolocation" in navigator) { navigator.geolocation.clearWatch(watchId); watchId = null; }
+      try { localStorage.removeItem(STORAGE_KEY); } catch {}
+      state = defaultState(); $("nickInput").value = ""; $("gpsStatus").textContent = "GPS: Bekleniyor";
+      $("resetModal").classList.remove("open"); renderUI();
+    });
+
+    setInterval(renderMap, 15000);
+    initMap();
+    renderUI();
+  </script>
+</body>
+</html>
